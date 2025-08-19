@@ -1,0 +1,15 @@
+*.log
+.DS_Store
+/tron-api
+/tron-laravel
+/twilio-latest
+/verification
+/stripe_new
+/stripe_new_old_pattern
+/paypal_express
+/libraries
+/country-phoneno-validation-7.4
+/Shop-Backend/mpdf/
+/Shop-Backend/e_invoices/
+/Shop-Backend/img/
+/Shop-Backend/languages/

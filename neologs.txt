@@ -1,0 +1,16 @@
+
+[1] Merchant ID : 001110269636
+[2] Merchant Key : 17spdjKwsJorW0ZE2pzbdRIrkXYTFTj+H9zKBjX/qG0=
+[3] Collaborator ID : NI
+[4] Neo URL  : https://NeO.network.ae/direcpay/secure/PaymentTxnServlet
+[5] Block Existence Indicator   : 1101010
+[6] DataBlock1 : TransactionDataBlock1   : 11111011|11788|148|https://shop.futuelink.com/shop_ntwrk_ipn.php?invId=11788|https://shop.futuelink.com/shop_ntwrk_ipn.php?invId=11788|INTERNET|01|USD
+[7] DataBlock2 : billingDataBlock   : 0000000010000|order@gsmsalman.com
+[8] DataBlock3 : shippingDataBlock   : NULL
+[9] DataBlock4 : paymentDataBlock   : 00000011100|9820998209|123456|123456
+[10] DataBlock5 : merchantDataBlock   : NULL
+[11] DataBlock6 : otherDataBlock   : 0111111|IVR|Credits|Y|148|Virtual Credits|FALSE
+[12] DataBlock7 : DCCDataBlock   : NULL
+[13] beforeEncryptionString : 1101010||11111011|11788|148|https://shop.futuelink.com/shop_ntwrk_ipn.php?invId=11788|https://shop.futuelink.com/shop_ntwrk_ipn.php?invId=11788|INTERNET|01|USD||0000000010000|order@gsmsalman.com||00000011100|9820998209|123456|123456||0111111|IVR|Credits|Y|148|Virtual Credits|FALSE
+[14] EncryptedString  : tB0RP6FBflkZjQekYiu8olNV78U4sdi6dqSFeTgfrU4QNMU715Gi+7l/8udCkqlQLV+Cg4v5pDNtM90570kj0s5uifl9UTX3l/kUgTqbl/8SKezOmmAVSSjY/O2XI8sK/g5oPldt10oJSsaZbkud3EV1Rrkf7Xapp5tw/OWc+sIAxZ9wa5Kx2f/69xBfJK9pj8Gg2Nyz2OcD9BErQFqpwBnNgJz9eRKZPM9WOCJne3OF+NshY+Zl6R10gxC23FpXx1yOVF5SGOJPzb6fMEomfey/Z9d4r9BC30tuTPzF45R4Rs4gZSsdRpO4wI8B4U155JJIygrlxnZfntQdz0LJ4vqcGZFVPcJpV5aBhaZm8KGANZhl0xosly5ZxvcNUwSv
+[15] NeoPostData  : 001110269636||NI||tB0RP6FBflkZjQekYiu8olNV78U4sdi6dqSFeTgfrU4QNMU715Gi+7l/8udCkqlQLV+Cg4v5pDNtM90570kj0s5uifl9UTX3l/kUgTqbl/8SKezOmmAVSSjY/O2XI8sK/g5oPldt10oJSsaZbkud3EV1Rrkf7Xapp5tw/OWc+sIAxZ9wa5Kx2f/69xBfJK9pj8Gg2Nyz2OcD9BErQFqpwBnNgJz9eRKZPM9WOCJne3OF+NshY+Zl6R10gxC23FpXx1yOVF5SGOJPzb6fMEomfey/Z9d4r9BC30tuTPzF45R4Rs4gZSsdRpO4wI8B4U155JJIygrlxnZfntQdz0LJ4vqcGZFVPcJpV5aBhaZm8KGANZhl0xosly5ZxvcNUwSv

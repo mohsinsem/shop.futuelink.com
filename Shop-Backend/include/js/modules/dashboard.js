@@ -1,0 +1,41 @@
+$(document).ready(function()
+{
+	$("#lnkPITd").click(function()
+	{
+		$("#pdInvTD").show();
+		$("#pdInvMN").hide();
+		$("#pdInvYR").hide();
+	});
+	$("#lnkPIMn").click(function()
+	{
+		$("#pdInvTD").hide();
+		$("#pdInvMN").show();
+		$("#pdInvYR").hide();
+	});
+	$("#lnkPIYr").click(function()
+	{
+		$("#pdInvTD").hide();
+		$("#pdInvMN").hide();
+		$("#pdInvYR").show();
+	});
+
+
+	$("#lnkPITdOrder").click(function()
+	{
+		$("#pdInvTDOrder").show();
+		$("#pdInvMNOrder").hide();
+		$("#pdInvYROrder").hide();
+	});
+	$("#lnkPIMnOrder").click(function()
+	{
+		$("#pdInvTDOrder").hide();
+		$("#pdInvMNOrder").show();
+		$("#pdInvYROrder").hide();
+	});
+	$("#lnkPIYrOrder").click(function()
+	{
+		$("#pdInvTDOrder").hide();
+		$("#pdInvMNOrder").hide();
+		$("#pdInvYROrder").show();
+	});
+});

@@ -1,0 +1,4 @@
+[26-Aug-2021 14:48:53 UTC] PHP Fatal error:  Uncaught Error: Call to a member function query() on null in /home/futuelink/public_html/shop.futuelink.com/template1/shop-header-client.php:4
+Stack trace:
+#0 {main}
+  thrown in /home/futuelink/public_html/shop.futuelink.com/template1/shop-header-client.php on line 4

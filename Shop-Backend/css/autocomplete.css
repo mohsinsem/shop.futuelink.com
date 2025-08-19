@@ -1,0 +1,21 @@
+.break { clear:both; }
+
+/* SEARCH FORM */
+/*
+#searchform { margin:50px 200px; font-size:18px; }
+#searchform div { color:#eeeeee; }
+#searchform div input { font-size:18px; padding:5px; width:320px; }*/
+@import url(../fonts/font.css);
+
+#suggestions{ position: relative; width:230px; height:300px; display:none; }
+
+/* SEARCHRESULTS */
+#searchresults_autocmplte { width:237px; background-color:#a0a0a0; font-size:10px; line-height:10px; }
+#searchresults_autocmplte a { display:block; background-color:#383838; clear:left; height:36px; text-decoration:none; font-family: 'Open Sans', sans-serif; font-size:12px;}
+#searchresults_autocmplte a:hover { background-color:#E02222; color:#FFFFFF; }
+/*#searchresults_autocmplte a img { float:left; padding:5px 10px; }*/
+#searchresults_autocmplte a span.searchheading { display:block; font-weight:normal; padding-top:5px; color:#FFFFFF; }
+/*#searchresults_autocmplte a:hover span.searchheading { color:#FFFFFF; }
+#searchresults_autocmplte a span { color:#555555; }
+#searchresults_autocmplte a:hover span { color:#f1f1f1; }*/
+/*#searchresults_autocmplte span.category { font-size:11px; margin:5px; display:block; color:#FFFFFF; }*/

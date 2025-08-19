@@ -1,0 +1,244 @@
+<?php
+include 'header.php';
+include("include/php/crypt.php");
+$USER_ID_BTNS = isset($_REQUEST['id']) ? check_input($_REQUEST['id'], $objDBCD14->dbh) : 0;
+$message = $phone = '';
+$totalReceipts = 0;
+/*
+if(isset($_REQUEST['txtIP']) && $_REQUEST['txtIP'] != '')
+{
+	$ip = check_input($_REQUEST['txtIP'], $objDBCD14->dbh);
+	$comments = check_input($_REQUEST['txtComments'], $objDBCD14->dbh);
+	$dtTm = setDtTmWRTYourCountry($objDBCD14);
+	$arrIPs = explode(',', $ip);
+	$strData = '';
+	foreach ($arrIPs as $value)
+	{
+		if($value != '')
+		{
+			if($strData != '')
+				$strData .= ',';
+			$strData .= "('".$value."','".$dtTm."','".$comments."','".$USER_ID_BTNS."')";
+		}
+	} 
+	$objDBCD14->execute("INSERT INTO tbl_gf_blocked_ips (IP, DtTm, Comments, UserId) VALUES ".$strData);
+	$comments = '';
+	$ip = '';
+	$message = $BE_GNRL_11;
+}
+else if(isset($_REQUEST['txtIP']) && $_REQUEST['txtIP'] == '')
+	$message = $BE_LBL_392;
+*/
+/*
+if(isset($_POST['hdRmvPMs']))
+{
+	//========================================== REMOVING PAYMENT METHODS ==========================================//
+	$selectedIds = sizeof($_POST['pMethodIds']);
+	$strData = '';
+	for($k = 0; $k < $selectedIds; $k++)
+	{
+		if($k > 0)
+			$strData .= ',';
+		$strData .= "('$USER_ID_BTNS',".check_input($_POST['pMethodIds'][$k], $objDBCD14->dbh).")";
+	}
+	$objDBCD14->execute("DELETE FROM tbl_gf_user_payment_methods WHERE UserId = '$USER_ID_BTNS'");
+	if($strData != '')
+	{
+		$objDBCD14->execute("INSERT INTO tbl_gf_user_payment_methods (UserId, PaymentMethodId) VALUES $strData");
+	}
+	//========================================== REMOVING PAYMENT METHODS ==========================================//
+	$message = $BE_GNRL_11;
+}
+*/
+$crypt = new crypt;
+$crypt->crypt_key($USER_ID_BTNS);
+$paidInvoices_user = $paidInvoices_admin = $unpaidInvoices_user = $unpaidInvoices_admin = $cancelledInvoices_user = $customerCredits = 0;
+$ARR_KEYS = getDataEncKeys($objDBCD14);
+$rwUser = $objDBCD14->queryUniqueObject("SELECT UserName, CONCAT(FirstName, ' ', LastName) AS Name, Phone, AddedAt, Country, Comments, Balance, DisableUser, MerchantAccount, 
+					TransferCredits FROM tbl_gf_countries B, tbl_gf_customers A WHERE A.CountryId = B.CountryId AND CustomerId = '$USER_ID_BTNS'");
+if (isset($rwUser->UserName) && $rwUser->UserName != '')
+{
+	$userName = $rwUser->UserName;
+	$name = $rwUser->Name;
+	$dt = $rwUser->AddedAt;
+	$Phone = $rwUser->Phone;
+	$country = $rwUser->Country;
+	$status = $rwUser->DisableUser;
+	$reason = stripslashes($rwUser->Comments);
+	$transferCredits = $rwUser->TransferCredits;
+	$customerCredits = $rwUser->Balance != '' ? roundMe(decryptFormData($rwUser->Balance, $ARR_KEYS[0], $ARR_KEYS[1])) : 0;
+
+	$API_ALLOWED = $rwUser->MerchantAccount;
+	if($customerCredits != '')
+		$customerCredits = number_format($customerCredits, 2, '.', '');
+	if($customerCredits == '')
+		$customerCredits = '0.00';
+}
+$currency = '$';
+include 'bckdmenu.php';
+/*
+================================= NOT NEEDED ================================
+$rsIMEIOrders = $objDBCD14->query("SELECT COUNT(A.PackageId) AS TotalOrders, PackageTitle, A.PackageId FROM tbl_gf_codes A, tbl_gf_packages B WHERE A.PackageId = B.PackageId 
+				AND A.UserId = $USER_ID_BTNS GROUP BY A.PackageId, A.UserId ORDER BY COUNT(A.PackageId) DESC");
+$rsFileOrders = $objDBCD14->query("SELECT COUNT(A.PackageId) AS TotalOrders, PackageTitle, A.PackageId FROM tbl_gf_codes_slbf A, tbl_gf_packages B WHERE A.PackageId = B.PackageId 
+				AND A.UserId = $USER_ID_BTNS GROUP BY A.PackageId, A.UserId ORDER BY COUNT(A.PackageId) DESC");
+$rsServerOrders = $objDBCD14->query("SELECT COUNT(A.LogPackageId) AS TotalOrders, LogPackageTitle AS PackageTitle, A.LogPackageId FROM tbl_gf_log_requests A, tbl_gf_log_packages B 
+				WHERE A.LogPackageId = B.LogPackageId AND A.UserId = $USER_ID_BTNS GROUP BY A.LogPackageId, A.UserId ORDER BY COUNT(A.LogPackageId) DESC");
+================================= NOT NEEDED ================================
+
+$row = $objDBCD14->queryUniqueObject("SELECT COUNT(A.PackageId) AS TotalServices FROM tbl_gf_codes A, tbl_gf_packages B WHERE A.PackageId = B.PackageId AND UserId = '$USER_ID_BTNS' AND sl3lbf = 0");
+$IMEI_SERVICES_USER = $row->TotalServices;
+$row = $objDBCD14->queryUniqueObject("SELECT COUNT(A.PackageId) AS TotalServices FROM tbl_gf_codes_slbf A, tbl_gf_packages B WHERE A.PackageId = B.PackageId AND UserId = '$USER_ID_BTNS' AND sl3lbf = 1");
+$FILE_SERVICES_USER = $row->TotalServices;
+$row = $objDBCD14->queryUniqueObject("SELECT COUNT(LogPackageId) AS TotalServices FROM tbl_gf_log_requests WHERE UserId = '$USER_ID_BTNS'");
+$SERVER_SERVICES_USER = $row->TotalServices;
+
+$row = $objDBCD14->queryUniqueObject("SELECT COUNT(PackageId) AS TotalServices FROM tbl_gf_packages WHERE sl3lbf = 0");
+$IMEI_SERVICES = $row->TotalServices;
+$row = $objDBCD14->queryUniqueObject("SELECT COUNT(PackageId) AS TotalServices FROM tbl_gf_packages WHERE sl3lbf = 1");
+$FILE_SERVICES = $row->TotalServices;
+$row = $objDBCD14->queryUniqueObject("SELECT COUNT(LogPackageId) AS TotalServices FROM tbl_gf_log_packages");
+$SERVER_SERVICES = $row->TotalServices;
+
+$rwSettings = $objDBCD14->queryUniqueObject('SELECT MinCredits FROM tbl_gf_email_settings WHERE Id = 1');
+$minCredits = $rwSettings->MinCredits;
+*/
+
+
+$rwUserPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount FROM tbl_gf_order_payments WHERE ByAdmin = 0 AND PaymentStatus = '2' AND CustomerId = '$USER_ID_BTNS'");
+$paidInvoices_user = $rwUserPaidInv->Amount == '' ? 0 : $rwUserPaidInv->Amount;
+
+$rwUserUnPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount FROM tbl_gf_order_payments WHERE ByAdmin = 0 AND PaymentStatus = '1' AND CustomerId = '$USER_ID_BTNS'");
+$unpaidInvoices_user = $rwUserUnPaidInv->Amount == '' ? 0 : $rwUserUnPaidInv->Amount;
+
+$rwAdminUnPaidInv = $objDBCD14->queryUniqueObject("SELECT Amount FROM tbl_gf_order_payments WHERE ByAdmin = 1 AND PaymentStatus = '1' AND CustomerId = '$USER_ID_BTNS'");
+$unpaidInvoices_admin = $rwAdminUnPaidInv->Amount == '' ? 0 : $rwAdminUnPaidInv->Amount;
+
+$rsTotalReceipts = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) As Amount FROM tbl_gf_order_payments WHERE CustomerId = '$USER_ID_BTNS'");
+$totalReceipts = $rsTotalReceipts->Amount == '' ? 0 : $rsTotalReceipts->Amount;
+?>
+<link href="../assets/css/pages/profile.css" rel="stylesheet" type="text/css"/>
+			<div class="row">
+				<div class="col-md-10">
+					<h3 class="page-title">
+					Customer Profile
+					</h3>
+				</div>
+				<div class="col-md-2" style="text-align:right;">
+                    <a href="users.php?frmId=26&fTypeId=5" class="btn btn default"><span class="fa fa-angle-double-left"></span> Back To List</a>
+				</div>
+			</div>
+            <?
+            if($USER_ID_BTNS > 0)
+                include 'userbtns.php';
+			if($message != '')
+				 echo '<div class="alert alert-success">'.$message.'</div>';
+			?>
+			<div class="row profile">
+				<div class="col-md-12">
+					<div class="tabbable tabbable-custom tabbable-full-width">
+						<ul class="nav nav-tabs">
+							<li class="active">
+								<a href="#tab_1_1" data-toggle="tab"><? echo $BE_LBL_324; ?></a>
+							</li>
+							<li>
+								<a href="#tab_1_3" data-toggle="tab"><? echo $BE_LBL_230; ?></a>
+							</li>
+							<li>
+								<a href="#tab_1_4" data-toggle="tab"><? echo $BE_LBL_315; ?></a>
+							</li>
+						</ul>
+						<div class="tab-content">
+							<div class="tab-pane active" id="tab_1_1">
+								<div class="row">
+									<div class="col-md-3">
+										<ul class="list-unstyled profile-nav">
+											<li>
+												<img src="../assets/img/profile/profile-img.png" class="img-responsive" alt=""/>
+											</li>
+											<li>
+												<a href="JavaScript:void(0);"><? echo $name;?></a>
+											</li>
+											<li>
+												<a href="JavaScript:void(0);"><? echo $userName; ?>
+												<span><? echo $status == '1' ? 'In-Active' : 'Active'; ?></span>
+												</a>
+											</li>
+											<li>
+												<a href="JavaScript:void(0);"><? echo $country; ?></a>
+											</li>
+										</ul>
+									</div>
+									<div class="col-md-9">
+										<div class="row">
+											<div class="col-md-8 profile-info">
+												<h1><? echo $name;?></h1>
+												<p>
+													<? echo "Username and Email Address of $name is <b>$userName</b>";?>
+                                                    <?
+													if($phone != '')
+				                                        echo "Contact # is <b>$phone</b>";?>
+												</p>
+												<ul class="list-inline">
+													<li>
+														<i class="fa fa-map-marker"></i><? echo $country != '' ? $country : '-'; ?>
+													</li>
+													<li>
+														<i class="fa fa-calendar"></i> <? echo convertDate($dt); ?>
+													</li>
+													<li>
+														<i class="fa fa-dollar"></i> <? echo $currencyAbb; ?>
+													</li>
+													<li>
+														<i class="fa fa-star"></i>
+                                                        <?
+                                                        if($status == '1')
+                                                        {
+                                                            echo "<font style='color:red; font-size:16px; font-weight:bold;'>In-Active<br />
+                                                            ".$reason."</font>";
+                                                        }
+                                                        else
+                                                            echo "<font style='color:green; font-size:16px; font-weight:bold;'>Active</font>";
+                                                        ?>
+													</li>
+													<li>
+														<i class="fa fa-star"></i>
+                                                        <?
+                                                        if($API_ALLOWED == '1')
+                                                            echo "<font style='color:Purple; font-size:16px; font-weight:bold;'>API Allowed<br />".$reason."</font>";
+                                                        else
+                                                            echo "<font style='color:red; font-size:16px; font-weight:bold;'>API Not Allowed</font>";
+                                                        ?>
+                                                        
+													</li>
+												</ul>
+											</div>
+											<!--end col-md-8-->
+											<? include 'overview_sales_summary.php'; ?>
+										</div>
+										<!--end row-->
+										<? //include 'overview_topservices.php'; ?>
+									</div>
+								</div>
+							</div>
+							<!--tab_1_2-->
+							<? include 'overview_quickactions.php';?>
+							<div class="tab-pane" id="tab_1_4">
+								<? include 'overview_invoices.php';?>
+							</div>
+							<!--end tab-pane-->
+						</div>
+					</div>
+					<!--END TABS-->
+				</div>
+			</div>
+			<!-- END PAGE CONTENT-->
+		</div>
+	</div>
+	<!-- END CONTENT -->
+</div>
+<!-- END CONTAINER -->
+
+<?php include 'footer.php'; ?>
+<script language="javascript" src="include/js/modules/overview.js?v=<?=filemtime('include/js/modules/overview.js');?>"></script>
+<? include 'jscomponents.php'; ?>

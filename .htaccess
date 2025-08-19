@@ -1,0 +1,116 @@
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+RewriteEngine On
+RewriteRule ^/?report$ /cronob-daily-telegram-report.php
+RewriteRule ^/?wallet$ /wallet-index.php
+RewriteRule ^/?shop$ /shop-index.php
+RewriteRule ^/?web/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+)$ /web-index.php
+RewriteRule ^/?web/([a-zA-Z0-9_-]+)$ /web-index.php
+RewriteRule ^(.*)stripecheckout(.*)$ stripe_new/store_stripe.php
+RewriteRule ^(.*)stripepayment(.*)$ stripe_new/store_process.php
+RewriteRule ^(.*)storecheckout(.*)$ /store-checkout.php
+RewriteRule ^/?shop/allnews$ /shop-news.php
+RewriteRule ^/?shop/blog/([a-zA-Z0-9_-]+)$ /shop-newsdtl.php?id=$1
+RewriteRule ^/?blog/([a-zA-Z0-9_-]+)$ /shop-newsdtl.php?id=$1
+RewriteRule ^/?shop/blogs$ /shop-blogs.php
+RewriteRule ^/?shop/faqs$ /faq.php
+RewriteRule ^/?shop/sale$ /shop-sale.php
+RewriteRule ^/?shop/news/([a-zA-Z0-9_-]+)$ /shop-newsdtl.php?id=$1
+RewriteRule ^/?contact-us$ /contactus.php
+RewriteRule ^/?customer-reviews$ /testimonials.php
+RewriteRule ^/?shop/login$ /shop-login.php
+RewriteRule ^/?shop/otpverify$ /shop-otpverify.php
+RewriteRule ^/?shop/rtladd$ /shop-rtladd.php
+RewriteRule ^/?shop/shippingadd$ /shop-shippingadd.php
+RewriteRule ^/?shop/category$ /shop-category.php
+RewriteRule ^/?shop/addcategory$ /shop-addcategory.php
+RewriteRule ^/?shop/addcategory/([a-zA-Z0-9_-]+)$ /shop-addcategory.php?id=$1
+RewriteRule ^/?shop/precodes$ /shop-precodes.php
+RewriteRule ^/?shop/forgotpassword$ /shop-forgotpassword.php
+RewriteRule ^/?shop/register$ /shop-register.php
+RewriteRule ^/?shop/pages/([a-zA-Z0-9_-]+)$ /shop-page.php?id=$1
+RewriteRule ^/?shop/products$ /shop-products.php
+RewriteRule ^/?shop/promotions$ /shop-promotions.php
+RewriteRule ^/?shop/product/([a-zA-Z0-9_-]+)$ /shop-product.php?id=$1
+RewriteRule ^/?shop/blog/([a-zA-Z0-9_-]+)$ /shop-blog.php?id=$1
+RewriteRule ^/?shop/category/([a-zA-Z0-9_-]+)$ /shop-products.php?id=$1
+RewriteRule ^/?shop/category/([a-zA-Z0-9_-]+)/([a-zA-Z0-9_-]+)$ /shop-products.php?id=$1&brandid=$1
+RewriteRule ^/?shop/category_promotions/([a-zA-Z0-9_-]+)$ /shop-promotions.php?id=$1
+RewriteRule ^/?shop/cart$ /shop-cart.php
+RewriteRule ^/?shop/checkout$ /shop-checkout.php
+RewriteRule ^/?shop/orders$ /shop-orders.php
+RewriteRule ^/?shop/account$ /shop-account.php
+RewriteRule ^/?shop/password$ /shop-password.php
+RewriteRule ^/?shop/signout$ /shop-signout.php
+RewriteRule ^/?shop/invoices$ /shop-invoices.php
+RewriteRule ^/?shop/history$ /shop-history.php
+RewriteRule ^/?shop/packagehistory$ /shop-packagehistory.php
+RewriteRule ^/?shop/packages$ /shop-packages.php
+RewriteRule ^/?shop/statement$ /shop-statement.php
+RewriteRule ^/?shop/generate_invoice$ /shop-generate_invoice.php
+RewriteRule ^/?shop/pay_invoice$ /shop-pay_invoice.php
+RewriteRule ^/?shop/withdrawal$ /shop-withdrawal.php
+RewriteRule ^/?shop/paymentlink /shop-paymentlink.php
+RewriteRule ^/?shop/autherror$ /autherror.php
+RewriteRule ^/?shop/stores/([a-zA-Z0-9_-]+)$ /stores.php
+RewriteRule ^/?shop/shop/autherror$ /autherror.php
+
+RewriteRule ^/?unlock$ /unlock-index.php
+RewriteRule ^/?unlock/track-order$ /trackorder.php
+RewriteRule ^/?unlock/imei-services$ /services.php
+RewriteRule ^/?unlock/file-services$ /fileservices.php
+RewriteRule ^/?unlock/server-services$ /serverservices.php
+RewriteRule ^/?unlock/pages/([a-zA-Z0-9_-]+)$ /page.php?id=$1
+RewriteRule ^/?unlock/login$ /login.php
+RewriteRule ^/?unlock/forgotpassword$ /forgotpassword.php
+RewriteRule ^/?unlock/register$ /register.php
+RewriteRule ^/?unlock/service/([a-zA-Z0-9_-]+)$ /servicedtl.php?id=$1
+RewriteRule ^/?unlock/serverservice/([a-zA-Z0-9_-]+)$ /serverservicedtl.php?id=$1
+RewriteRule ^/?unlock/news/([a-zA-Z0-9_-]+)$ /news.php?id=$1
+RewriteRule ^/?blog$ /viewallnews.php
+RewriteRule ^/?brands$ /brands.php
+RewriteRule ^/?brands/([a-zA-Z0-9_-]+)$ /brand-services.php?id=$1
+
+ErrorDocument 404     /404.php
+
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+#<IfModule php5_module>
+#   php_flag asp_tags Off
+#   php_flag display_errors On
+#   php_value max_execution_time 30
+#   php_value max_input_time 60
+#   php_value max_input_vars 5000
+#   php_value memory_limit 128M
+#   php_value post_max_size 128M
+#   php_value session.gc_maxlifetime 1440
+#   php_value session.save_path "/var/cpanel/php/sessions/ea-php56"
+#   php_value upload_max_filesize 2M
+#   php_flag zlib.output_compression On
+#</IfModule>
+#<IfModule lsapi_module>
+#   php_flag asp_tags Off
+#   php_flag display_errors On
+#   php_value max_execution_time 30
+#   php_value max_input_time 60
+#   php_value max_input_vars 5000
+#   php_value memory_limit 128M
+#   php_value post_max_size 128M
+#   php_value session.gc_maxlifetime 1440
+#   php_value session.save_path "/var/cpanel/php/sessions/ea-php56"
+#   php_value upload_max_filesize 2M
+#   php_flag zlib.output_compression On
+#</IfModule>
+# END cPanel-generated php ini directives, do not edit
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php72” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php72 .php .php7 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

@@ -1,0 +1,291 @@
+	.onoffswitch {
+		position: relative; width: 90px;
+		-webkit-user-select:none; -moz-user-select:none; -ms-user-select: none;
+	}
+	.onoffswitch-checkbox {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.onoffswitch-label {
+		display: block; overflow: hidden; cursor: pointer;
+		border: 1px solid #999999; border-radius: 20px;
+	}
+	.onoffswitch-inner {
+		display: block; width: 200%; margin-left: -100%;
+		transition: margin 0.3s ease-in 0s;
+	}
+	.onoffswitch-inner:before, .onoffswitch-inner:after {
+		display: block; float: left; width: 50%; height: 30px; padding: 0; line-height: 30px;
+		font-size: 14px; color: white; font-family: Trebuchet, Arial, sans-serif; font-weight: bold;
+		box-sizing: border-box;
+	}
+	.onoffswitch-inner:before {
+		content: "ON";
+		padding-left: 10px;
+		background-color: #34A7C1; color: #FFFFFF;
+	}
+	.onoffswitch-inner:after {
+		content: "OFF";
+		padding-right: 10px;
+		background-color: #EEEEEE; color: #999999;
+		text-align: right;
+	}
+	.onoffswitch-switch {
+		display: block; width: 18px; margin: 6px;
+		background: #FFFFFF;
+		position: absolute; top: 0; bottom: 0;
+		right: 56px;
+		border: 2px solid #999999; border-radius: 20px;
+		transition: all 0.3s ease-in 0s; 
+	}
+	.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {
+		margin-left: 0;
+	}
+	.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {
+		right: 0px; 
+	}	
+	.alert{
+		margin-top: 15px;
+	}
+	.form-head > .font-w600{
+		
+	}
+	.card-header{
+		display: block;
+		width: 100%;
+	}
+	.container-fluid{
+		margin-top: 1px !important;
+		padding-top: 0px;
+		min-height: 400px;
+	}
+	.menu-toggle .container-fluid , .menu-toggle .header-content{
+		border-left: 0px solid #b1b1b17d !important;
+	}
+	.metismenu{
+		border-right: 1px solid #b1b1b17d;
+	}
+	.metismenu > li {
+		/*border-bottom: 1px solid #b1b1b17d;*/
+	}
+	.container-fluid , .header-content{
+		border-left: 1px solid #b1b1b17d;
+	}
+	.fancybox{
+		color: #0088cc !important;
+	}
+	.rowInvoice{
+		margin: 8px;
+	}
+	.main  .page-header .col-md-6{
+		dislay: inline-block;
+		margin-top: 8px;
+	}
+	.rowInvoice .row .col-md-6{
+		margin-top: 8px;
+	}
+	.rowInvoice .row{
+		dislay: block !important;
+		width: 100% !important;
+	}
+	html .heading-primary, html .lnk-primary, html .text-color-primary {
+		color: #0088cc !important;
+	}	
+	.fancybox-custom .fancybox-skin {
+		box-shadow: 0 0 50px #222;
+	}
+	.deznav .metismenu > li > a {
+		padding: 6px 25px !important;
+		font-size: 16px;
+	}
+	.deznav .metismenu > .mm-active > a {
+		color: #1EAAE7;
+	}
+	.metismenu > .mm-active .nav-text{
+		color: #1EAAE7 !important;
+		font-weight: 600;
+	}
+	.metismenu > li.mm-active > a i {
+		background: #f9f9f9 !important;
+		color: #7e7e7e !important;
+	}
+	.search-area{
+		width: 320px;
+	}
+	.table > thead > tr > th{
+		color: #000;
+		font-size: 18px;
+		white-space: nowrap;
+		font-weight: 600;
+	}
+	.table > thead > tr > th > strong {
+		color: #000000 !important;
+		font-size: 14px;
+	}
+	.limitText > div{
+		white-space: normal;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		 width: 300px;
+		height: 30px;
+		line-height: 20px;
+		overflow:hidden; 
+		
+		/*The problematic part is below*/
+		white-space:nowrap; 
+		text-overflow: ellipsis;
+		-webkit-box-orient: vertical;
+	}
+	.timeline-panel > a{
+		display: inherit;
+	}
+	.timeline-panel .media {
+		margin-right: 20px ​!important;
+	}
+	.btn-dark, .btn-success , .btn-info , .btn-danger, .btn-warning{
+		background: transparent;
+	}
+	.btn-dark{
+		background: transparent;
+	}
+	.btn-success{
+		color: #1f8d3e;
+	}
+	.btn-info{
+		color: #461EE7;
+	}
+	.btn-danger{
+		color: #c62828;
+	}
+	.btn-warning{
+		color: #FE8024;
+	}
+	.btn-dark{
+		color: #b1b1b1;
+	}
+	.form-control {
+		border: 1px solid #d6dbec !important;
+	}
+	.header-right > li:not(:first-child) {
+		padding-left: 0.5rem;
+	}
+	.header-right .nav-item .nav-link{
+		font-size: 16px;
+	}
+	.wWrap{
+		overflow-wrap: break-word;
+		width: 101px;
+	}
+	.header-right .nav-item {
+		height: auto;
+	}
+	.mm-collapse .mm-active a{
+		color: #1eaae7;
+	}
+	.pagination {
+		display: -webkit-box;
+		display: -ms-flexbox;
+		display: flex;
+		padding-left: 0;
+		list-style: none;
+		border-radius: .25rem;
+		float: right;
+	}
+	.pagination li a{
+		position: relative;
+		display: block;
+		padding: .5rem .75rem;
+		margin-left: -1px;
+		line-height: 1.25;
+		color: #007bff;
+		background-color: #fff;
+		border: 1px solid #dee2e6;
+	}
+	.pagination > li.active a{
+		background: #1eaae7 !important;
+		color: #fff !important;
+	}
+	.card-header-custom{
+		padding: 10px 23px;
+	}
+	.input_fields_wrap .btn{
+		text-align: center;
+		margin: 0 auto;
+		float: none;
+		padding: 5px;
+		/* float: right; */
+		width: 77px;
+		margin-left: 37px;
+	}	 
+	.input_fields_wrap{
+		border: 1px solid #cac5c5;
+		padding: 0px 15px;
+	}
+	.input_fields_wrap .col-xxl-6 , .input_fields_wrap .col-xxl-2{
+		margin: 0px;
+		padding: 0px;
+	}
+	.text-purple {
+		color: #1eaae7;
+		background: aliceblue;
+		padding: 10px;
+	}
+	label.error{
+		color: red;
+	}
+	.form-control{
+		    border: 1px solid #cccdd0 !important;
+	}
+	.invMsg{
+		margin-top: 10px;
+		border: 1px solid #aeaeab5e;
+	}
+	.invMsg a{
+		color: #029bdd;
+		font-weight: 700;
+	}
+	.swal2-popup .swal2-styled{
+		padding: 2px 20px !important;
+	}
+	.generateInvoice{
+		padding: 7px 10px !important;
+		width: auto;
+		float: right;	
+	}
+	.btn {
+		padding: 0.325rem 1rem !important;
+	}
+	.emailInvoice{
+		margin-left: 52px;
+	}
+	.copy img {
+		width: 81px !important;
+	}
+	.emailInvoice img {
+		width: 72px;
+	}
+	.floating-wpp{
+	    width: 30% !important;	
+	}
+	@media only screen and (max-width: 1400px){
+		.header-right .weather-detail span {
+			height: 31px;
+			line-height: 34px;
+			font-size: 16px;
+		}
+	}
+	 @media screen and (max-width: 1920px){
+		  .header-right .weather-detail span{
+			height: 32px;
+			background: #1EAAE7;
+			line-height: 32px;
+			font-size: 17px;
+		  }
+		  .input_fields_wrap .btn{
+			  width: 110px;
+		  }
+		  td a.btn-rounded{
+			  min-width: 80px;
+		  }
+	  }

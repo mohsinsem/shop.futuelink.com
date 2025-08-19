@@ -1,0 +1,22 @@
+@charset "utf-8";
+/* CSS Document */
+
+.portlet.box.blue
+	{
+		border:none !important;	
+	}
+	body
+	{
+		background-color:transparent !important;	
+	}
+	.breadcrumb
+	{
+		height:36px;
+		margin-top:10px;	
+	}
+	.page-breadcrumb.breadcrumb > li.btn-group
+	{
+		float: right;
+    	margin-top: -8px;
+    	outline: medium none;
+	}
