@@ -597,11 +597,18 @@
 
 
 																	   <span class="product-instock product-instock--yes text-success mt-2"><? //echo ($row->IsShowMAinSiteHome == 1 ? 'Published on main website' : ''); ?></span>
+																	   
 																	</div>
 																	
 																	<p style="display: block; padding: 0px; margin: 0px; " class="product-instock product-instock--yes">Service Type: <? echo ($row->ServiceType == 1 ? 'Digital' : 'Physical'); ?></p>
 
 																	<span style="margin-left: 0px;" class="product-instock product-instock--yes"><? echo $row->ShortDetails; ?></span>
+
+																	<? if($row->APITitle != ''){ ?>
+																	<span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600;" class="product-instock product-instock--yes">
+																	Api: 	
+																	<? echo $row->APITitle; ?></span>
+																	<? } ?>
 																 </div>
 															  </div>
 														   </div>

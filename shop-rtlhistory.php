@@ -59,11 +59,13 @@ if(isset($_REQUEST['txtFromDt']))
 }	  
 $customerId = $_SESSION['GSM_FUS_ECustomerId'];
 
-$qry = "SELECT oi.Status as ItemStatus, oi.ServiceId, COUNT(oi.ServiceId) as 'totalServiceOrders' , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic FROM tbl_gf_store_order_items oi 
+$qry = "SELECT ss.Pic, ap.APITitle, ss.APIId, oi.Status as ItemStatus, oi.ServiceId, COUNT(oi.ServiceId) as 'totalServiceOrders' , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic, sps.ServiceName FROM tbl_gf_store_order_items oi 
 LEFT JOIN tbl_gf_store_services ss on oi.ServiceId = ss.Id 
 LEFT JOIN tbl_gf_store_orders so on so.Id = oi.OrderId 
 LEFT JOIN tbl_gf_order_payments op on op.OrderPaymentId = so.InvoiceId 
 LEFT JOIN tbl_gf_store_services_status sss on oi.Status = sss.Id 
+LEFT JOIN tbl_gf_api ap on ap.APIId = ss.APIId 
+LEFT JOIN tbl_gf_supplier_services sps on ss.APIServiceId = sps.ServiceId AND sps.CustomerId = '".$customerId."' 
 WHERE so.StoreId = '".$customerId."' AND op.PaymentStatus = 2 AND oi.Status = 1 GROUP BY ss.Id";
 
 $rsDataStoreOrders = $objDBCD14->query($qry);

@@ -36,6 +36,8 @@
 	.product__info {
 		flex: 1;
 		word-wrap: break-word;
+		width: 300px;
+    	text-align: left;
 	}
 	.long-list * {
 		box-sizing: border-box;
@@ -66,6 +68,7 @@
 	}
 	.product__status {
 		white-space: nowrap;
+		margin-top: 20px;
 	}
 	.product__status {
 		vertical-align: top;
@@ -389,8 +392,9 @@
 											<th nowrap="nowrap" width="3%">Sr. #</th>
 											<th style=" text-align: center; ">Service Name</th>
 											<th>Total Orders</th>
+											<!-- <th>Api</th> -->
 											<th>Status</th>
-										    <th style="text-align:center">Action</th>
+										    <th>Action</th>
 										</tr>
 										</thead>
                                         <tbody id="orders">
@@ -414,8 +418,8 @@
                                                     <? echo $i; ?>
                                                 </td>
 												
-                                                <td class="py-2 tdWidth">
-                                                    <div class="product">
+                                                <td class="py-2 tdWidth" style="text-align: center; display: flex;">
+                                                    <div class="product" style="margin: 0 auto;">
 														   <div class="product__image">
 															  <a class="gwt-Anchor" href="<? echo $BASE_URL;?>shop/rtladd?id=<? echo $row->ServiceId; ?>">
 																<? 
@@ -434,12 +438,20 @@
 															  <div class="product__details-wrapper">
 																 <div class="product__details">
 																	<a class="product__name" href="store_order_process.php?statusId=2&sId=<? echo($row->ServiceId);?>"><? echo $row->ServiceTitle; ?></a> 
-																	<div class="product__status">
-																	   
-																	</div>
 																	
 																	<span style="margin-left: 0px;" class="product-instock product-instock--yes"><? echo $row->ShortDetails; ?></span>
 																 </div>
+
+																 
+																<div class="product__status">
+																	<? if($row->MessageFromServer != ''){  ?>
+
+																		<i data-toggle="tooltip" data-placement="top" title="<? echo $row->MessageFromServer; ?>" class="fa fa-flag" style="color: red;"></i>
+																		
+																	<? }  ?>
+																</div>
+																
+																
 															  </div>
 														   </div>
 														</div>
@@ -449,14 +461,32 @@
 													<? echo $row->totalServiceOrders;?>
 												</span>
 												</td>
+												
+												<!-- <td>
+													<? if($row->APITitle != ''){ ?>
+														<span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600;" class="product-instock product-instock--yes">
+														Api: 	
+														<? echo $row->APITitle; ?></span>
+													
+														<span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600;" class="product-instock product-instock--yes">
+														Service: 	
+														<? echo $row->ServiceName; ?></span>
+
+													<? } ?>
+												</td> -->
 												<td>
 												  <span class="label label-<? echo $badgeColor;?>">
 													<? echo $row->ServiceStatus; ?>
 												  </span>
 												</td> 
-												<td style="">
+												<td>
 													<a href="store_order_process.php?statusId=2&sId=<? echo($row->ServiceId);?>" ><i class="fa fa-search-plus"></i></a>
 													 
+													<? if (empty($row->APITitle) || $row->MessageFromServer != '') { 
+														echo '&nbsp';
+														?>
+														<a href="store_order_api_assign.php?statusId=2&sId=<? echo($row->ServiceId);?>"> <i class="fa fa-cog"></i> </a>
+													<? } ?>
 												</td>
                                             </tr>
                                             
@@ -482,5 +512,10 @@
 
 <script src="<? echo $BASE_URL;?>assets/plugins/bootstrap-switch/static/js/bootstrap-switch.js"></script>
 
+<script src="https://shopvseven.futuelink.com/template1/js/bootstrap-notify.min.js" ></script>
+	
 <script>
+	$(document).ready(function() {
+	$('[data-toggle="tooltip"]').tooltip();
+	});
 </script>

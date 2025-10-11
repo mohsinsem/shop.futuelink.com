@@ -143,57 +143,86 @@ if(daysLeft > 0){
 	
 	if(isRedirect != 1){
 		
-		$(document).on('click','.loadMore',function (){	
-			
-			$('body').addClass('bodyOpacity');
-			$('.ring').removeClass('d-none');
-			
-			  var row = Number($('#row').val());
-			  var count = Number($('#postCount').val());
-			  var limit = 10;
-			  row = row + limit;
-			  $('#row').val(row);
-			  
-			//do something
-			$.ajax({
-				type: "POST",
-				async: false,
-				dataType: 'JSON',
-				url: get_store_product,
-				data: {text: $input.val() , customerId: $('#txtCustomerId').val(), type: 'load_more' , 'row':row},
-				success: function (response) {
-					
-					setTimeout(function(){ 
-						$('body').removeClass('bodyOpacity');
-						$('.ring').addClass('d-none');
-					}, 1500);
-					
-					if(response.status == 1){
-						
-						$(response.html).insertAfter('.clickable:last')
-						//$('.storeProducts').insertAfter($('[id^="NextElement"]').last());html(response.html);
-						
-						setTimeout(function(){ 
-							$(".zoomImg").elevateZoom({easing : true});
-						}, 1500);
-						
-						setTimeout(function(){ 
-							$(".microtip").microtip({
-							  bg: true, // Set to false to remove .bg class, gradient background, rounded corners and dropdown
-							  attr: 'title', // The tooltip text will be read from this attribute
-							  position: 'top', // Set to 'top' to position the tooltip above the element
-							  textColor: '', // Override the default text color (specified in CSS file)
-							  offset: 8 // Amount in pixels tooltip should be offset from the element
-							});
-						}, 500);
-						
-					}
-					else{
-						$('#loadMore').fadeOut('slow');
-					}
+		$(document).ready(function () {
+		 $('.loadMore').css('opacity', '0');	
+		let isLoading = false;
+		let limit = 10;
+
+		$(window).on("scroll", function () {
+			if (isLoading) return;
+
+			// Always get the current 2nd last item
+			let $secondLast = $(".clickable").eq($(".clickable").length - 2);
+
+			if ($secondLast.length) {
+				let elementTop = $secondLast.offset().top;
+				let windowBottom = $(window).scrollTop() + $(window).height();
+
+				// If the 2nd last element is visible
+				if (windowBottom >= elementTop) {
+					isLoading = true;
+
+					$('body').addClass('bodyOpacity');
+					$('.ring').removeClass('d-none');
+
+					var row = Number($('#row').val());
+					var count = Number($('#postCount').val());
+					row = row + limit;
+					$('#row').val(row);
+
+					$.ajax({
+						type: "POST",
+						dataType: "JSON",
+						url: get_store_product,
+						data: {
+							text: $input.val(),
+							customerId: $('#txtCustomerId').val(),
+							ctId: $('#txtCatId').val(),
+							brId: $('#txtBrandId').val(),
+							type: "load_more",
+							row: row
+						},
+						success: function (response) {
+							setTimeout(function () {
+								$('body').removeClass('bodyOpacity');
+								$('.ring').addClass('d-none');
+							}, 1500);
+
+							if (response.status == 1) {
+								$(response.html).insertAfter('.clickable:last');
+
+								// re-init zoom
+								setTimeout(function () {
+									$(".zoomImg").elevateZoom({ easing: true });
+								}, 1500);
+
+								// re-init tooltips
+								setTimeout(function () {
+									$(".microtip").microtip({
+										bg: true,
+										attr: 'title',
+										position: 'top',
+										textColor: '',
+										offset: 8
+									});
+								}, 500);
+
+								isLoading = false; // ✅ reset so next scroll can load
+							} else {
+								$('#loadMore').fadeOut('slow');
+								isLoading = true; // ✅ block further loads
+							}
+						},
+						error: function () {
+							$('body').removeClass('bodyOpacity');
+							$('.ring').addClass('d-none');
+							isLoading = false;
+						}
+					});
 				}
-			});
+			}
 		});
+	});
 		
 	}
   }
@@ -220,3 +249,43 @@ if(daysLeft > 0){
 	  showConfirmButton: false
 	})
   } */
+
+
+$(window).on("scroll", function () {
+    if ($(this).scrollTop() > 100) { // scroll position (px)
+        $(".sidebar").addClass("sticky");
+    } else {
+        $(".sidebar").removeClass("sticky");
+    }
+});
+
+// $(document).ready(function () {
+//     $('.loadMore').css('opacity', '0').trigger('click');
+
+//     let isLoading = false;
+
+//     $(window).on("scroll", function () {
+//         if (isLoading) return;
+
+//         // 🔑 Always recalculate the 2nd last item on scroll
+//         let $secondLast = $(".clickable").eq($(".clickable").length - 2);
+
+//         if ($secondLast.length) {
+//             let elementTop = $secondLast.offset().top;
+//             let windowBottom = $(window).scrollTop() + $(window).height();
+
+//             // If the 2nd last element is visible
+//             if (windowBottom >= elementTop) {
+//                 console.log("Reached 2nd last div");
+//                 isLoading = true;
+
+//                 $('.loadMore').trigger('click');
+//             }
+//         }
+//     });
+
+//     // ✅ Reset isLoading AFTER new records are appended
+//     $(document).ajaxComplete(function () {
+//         isLoading = false; // allow scroll to trigger again
+//     });
+// });

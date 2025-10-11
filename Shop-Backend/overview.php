@@ -191,21 +191,69 @@ if (isset($rwUser->UserName) && $rwUser->UserName != '')
 $currency = '$';
 include 'bckdmenu.php';
 
-$rwUserPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount FROM tbl_gf_order_payments WHERE ByAdmin = 0 AND PaymentStatus = '2' AND CustomerId = '$USER_ID_BTNS'");
-$paidInvoices_user = $rwUserPaidInv->Amount == '' ? 0 : $rwUserPaidInv->Amount;
+$rwUserPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount, SUM(OrderPrice) AS OrderPrice, COUNT(*) AS total_records FROM tbl_gf_order_payments WHERE ByAdmin = 0 AND PaymentStatus = '2' AND CustomerId = '$USER_ID_BTNS'");
 
-$rwUserUnPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount FROM tbl_gf_order_payments WHERE ByAdmin = 0 AND PaymentStatus = '1' AND CustomerId = '$USER_ID_BTNS'");
+$paidInvoices_user 				= $rwUserPaidInv->Amount == '' ? 0 : $rwUserPaidInv->Amount;
+$paidInvoices_user_without_fee  = $rwUserPaidInv->OrderPrice == '' ? 0 : $rwUserPaidInv->OrderPrice;
+$rwUserPaidInvCount 			= $rwUserPaidInv->total_records == '' ? 0 : $rwUserPaidInv->total_records;
+
+$rwUserUnPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount, COUNT(*) AS total_records FROM tbl_gf_order_payments WHERE ByAdmin = 0 AND PaymentStatus = '1' AND CustomerId = '$USER_ID_BTNS'");
 $unpaidInvoices_user = $rwUserUnPaidInv->Amount == '' ? 0 : $rwUserUnPaidInv->Amount;
+$unpaidInvoices_userCount = $rwUserUnPaidInv->total_records == '' ? 0 : $rwUserUnPaidInv->total_records;
 
-$rwAdminUnPaidInv = $objDBCD14->queryUniqueObject("SELECT Amount FROM tbl_gf_order_payments WHERE ByAdmin = 1 AND PaymentStatus = '1' AND CustomerId = '$USER_ID_BTNS'");
-$unpaidInvoices_admin = $rwAdminUnPaidInv->Amount == '' ? 0 : $rwAdminUnPaidInv->Amount;
+$rwAdminUnPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount, COUNT(*) AS total_records FROM tbl_gf_order_payments WHERE ByAdmin = 1 AND PaymentStatus = '1' AND CustomerId = '$USER_ID_BTNS'");
+$unpaidInvoices_admin 		 = $rwAdminUnPaidInv->Amount == '' ? 0 : $rwAdminUnPaidInv->Amount;
+$unpaidInvoices_adminCount   = $rwAdminUnPaidInv->total_records == '' ? 0 : $rwAdminUnPaidInv->total_records;
 
-$rwAdminPaidInv = $objDBCD14->queryUniqueObject("SELECT Amount FROM tbl_gf_order_payments WHERE ByAdmin = 1 AND PaymentStatus = '2' AND CustomerId = '$USER_ID_BTNS'");
-$paidInvoices_admin = $rwAdminPaidInv->Amount == '' ? 0 : $rwAdminPaidInv->Amount;
+$rwAdminPaidInv = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) AS Amount, COUNT(*) AS total_records FROM tbl_gf_order_payments WHERE ByAdmin = 1 AND PaymentStatus = '2' AND CustomerId = '$USER_ID_BTNS'");
+$paidInvoices_admin 			= $rwAdminPaidInv->Amount == '' ? 0 : $rwAdminPaidInv->Amount;
+$paidInvoices_adminCount 		= $rwAdminPaidInv->total_records == '' ? 0 : $rwAdminPaidInv->total_records;
 
-$rsTotalReceipts = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) As Amount FROM tbl_gf_order_payments WHERE CustomerId = '$USER_ID_BTNS'");
-$totalReceipts = $rsTotalReceipts->Amount == '' ? 0 : $rsTotalReceipts->Amount;
+$rsTotalReceipts = $objDBCD14->queryUniqueObject("SELECT SUM(Amount) As Amount, COUNT(*) AS total_records FROM tbl_gf_order_payments WHERE CustomerId = '$USER_ID_BTNS'");
+$totalReceipts 		= $rsTotalReceipts->Amount == '' ? 0 : $rsTotalReceipts->Amount;
+$totalReceiptsCount = $rsTotalReceipts->total_records == '' ? 0 : $rsTotalReceipts->total_records;
 
+
+$qrySt = "SELECT 
+    SUM(
+        CASE 
+            WHEN Comments NOT LIKE '%We rebated%Total credits deducted%' 
+            THEN Credits 
+            ELSE 0 
+        END
+    ) AS total_cancel,
+
+    COUNT(
+        CASE 
+            WHEN Comments NOT LIKE '%We rebated%Total credits deducted%' 
+            THEN 1 
+        END
+    ) AS total_cancel_count,
+
+    SUM(
+        CASE 
+            WHEN Description LIKE '%Rebate%' 
+                AND Description NOT LIKE '%Cancel%'
+                AND Comments NOT LIKE '%payment is deducted from your balance%'
+                AND Comments NOT LIKE '%We rebated%Total credits deducted%'
+            THEN Credits 
+            ELSE 0 
+        END
+    ) AS total_rebate,
+
+    COUNT(
+        CASE 
+            WHEN Description LIKE '%Rebate%' 
+                AND Description NOT LIKE '%Cancel%'
+                AND Comments NOT LIKE '%payment is deducted from your balance%'
+                AND Comments NOT LIKE '%We rebated%Total credits deducted%'
+            THEN 1 
+        END
+    ) AS total_rebate_count
+
+FROM tbl_gf_customer_statement WHERE CustomerId = '$USER_ID_BTNS'";
+
+$rowSt = $objDBCD14->queryUniqueObject($qrySt);
 
 $rowUserCurrentPackage = $objDBCD14->queryUniqueObject("SELECT tbl_gf_users_packages_prices.* , tbl_gf_plans_packages_prices.Days, tbl_gf_plans_packages_prices.Title FROM tbl_gf_users_packages_prices LEFT JOIN tbl_gf_plans_packages_prices on tbl_gf_users_packages_prices.PackageId = tbl_gf_plans_packages_prices.Id WHERE tbl_gf_users_packages_prices.CustId = " . $USER_ID_BTNS . "  AND tbl_gf_users_packages_prices.IsStore = 0 ORDER BY tbl_gf_users_packages_prices.Id DESC");
 
@@ -297,7 +345,7 @@ if($rowUserCurrentPackageStore){
 									<div class="col-md-3">
 										<ul class="list-unstyled profile-nav">
 											<li>
-												<img src="../assets/img/profile/profile-img.png" class="img-responsive" alt=""/>
+												<img src="../assets/img/profile/profile-img.png" class="img-responsive" alt="" width="200px"/>
 											</li>
 											<li>
 												<a href="JavaScript:void(0);"><? echo $name;?> <span><? echo $status == '1' ? 'In-Active' : 'Active'; ?></span> </a>

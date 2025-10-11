@@ -298,6 +298,39 @@
                 </span>
             </div>
 
+            <div class="form-group">
+                <label class="col-md-3 control-label">Other webs user attempt:</label>
+                <div class="col-md-4">
+                    <select name="otherWebAttempt" id="otherWebAttempt" class="form-control">
+                        <? 
+                        for ($i = 1; $i <= 20; $i++) {
+                            $selected = '';
+                            if($otherWebAttempt == $i){
+                                $selected = 'selected="selected"';
+                            }
+                            echo '<option value="'.$i.'" '.$selected.'>'.$i.'</option>';
+                        }
+                        ?>
+                    </select>
+                </div>
+            </div>  
+
+            <div class="form-group">
+                <label class="col-md-3 control-label">Other webs user attempt block time:</label>
+                <div class="col-md-4">
+                    <select name="otherWebAttemptTime" id="otherWebAttemptTime" class="form-control">
+                        <? 
+                        for ($i = 5; $i <= 60; $i += 5) {
+                            $selected = '';
+                            if($otherWebAttemptTime == $i){
+                                $selected = 'selected="selected"';
+                            }
+                            echo '<option value="'.$i.'" '.$selected.'>'.$i.' Minutes</option>';
+                        }
+                        ?>
+                    </select>
+                </div>
+            </div>    
             
 			<!-- <div class="form-group">
                 <label class="col-md-3 control-label">Payment Commission Fees (%):*</label>

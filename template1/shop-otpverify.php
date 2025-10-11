@@ -107,6 +107,7 @@
 													
 												<label class="mb-1"><strong>OTP Code*</strong></label>
 												<input type="text" value="<? echo $code; ?>" name="txtCode" class="form-control" required />
+												<input type="hidden" value="<? echo $rtch; ?>" name="rtch" class="form-control" required />
 												
 												 <div class="text-center" style="margin-top: 20px">
 											

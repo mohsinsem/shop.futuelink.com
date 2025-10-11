@@ -49,7 +49,11 @@ if($storeId > 0)
 					$loginRequired = 1;
 					$tittle = 'Login Required';
 					$message = 'Please login with customer account to process.';
-					$url = $BASE_URL . "shop-login.php?login_msg=1&redirect=storeUrl";
+
+					// This is old process, which was changed on OCT 09
+					//$url = $BASE_URL . "shop-login.php?login_msg=1&redirect=storeUrl";
+
+					$url = $BASE_URL . "retail-checkout.php?redirect=storeUrl&storeId=".$storeId;
 				}
 			}
 		}

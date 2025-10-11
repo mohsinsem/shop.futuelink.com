@@ -5,6 +5,13 @@ include("../../php/cd14db.class.php");
 $objDBCD14 = new CD14DB($DB_BASE, $DB_SERVER, $DB_USER, $DB_PASS);
 include("../../php/functions.php");
 $i = isset($_REQUEST['i']) ? check_input($_REQUEST['i'], $objDBCD14->dbh) : '0';
+
+// This is for brands
+$tblTypeCheck = isset($_REQUEST['hw']) ? check_input($_REQUEST['hw'], $objDBCD14->dbh) : '0';
+if($tblTypeCheck == 7){
+	$i = 14;
+}
+
 if($i == 0)
 {
 	$tblType = isset($_REQUEST['hw']) ? check_input($_REQUEST['hw'], $objDBCD14->dbh) : '0';
@@ -149,6 +156,13 @@ else if($i == '13')
 {
 	foreach ($_GET['listItem'] as $position => $item) :
 		$objDBCD14->execute("UPDATE tbl_gf_tradings SET OrderBy = '$position' WHERE TradingId = '$item'");
+	endforeach;
+	echo 'Data have been sorted successfully!';
+}
+else if($i == '14')
+{
+	foreach ($_GET['listItem'] as $position => $item) :
+		$objDBCD14->execute("UPDATE tbl_gf_category_brands SET OrderBy = '$position' WHERE BrandId = '$item'");
 	endforeach;
 	echo 'Data have been sorted successfully!';
 }

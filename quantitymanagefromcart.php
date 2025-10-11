@@ -13,7 +13,6 @@ if($id != '' && $storeId == 0){
 	
 	if (isset($rwProduct->Id) && $rwProduct->Id != '')
 	{
-		
 		//we need to get product name and price from database.
 		
 		$PRODUCT["Id"] = $id;
@@ -91,7 +90,10 @@ else{
 	
 	if (isset($rwProduct->Id) && $rwProduct->Id != '')
 	{
-		
+		if($qty > $rwProduct->MaxQty){
+			$qty = $rwProduct->MaxQty;
+		}
+
 		//we need to get product name and price from database.
 		
 		$PRODUCT["Id"] = $id;

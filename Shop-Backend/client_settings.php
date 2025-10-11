@@ -19,9 +19,9 @@
                 <div class="col-md-4">
                     <select class="form-control" name="chkOtp" id="chkOtp">
                         <option value="0" <? echo ($otpType == 0 ? 'selected' : ''); ?>>Off</option>
-                        <option value="1" <? echo ($otpType == 1 ? 'selected' : ''); ?>>Enable Mobile</option>
-                        <option value="2" <? echo ($otpType == 2 ? 'selected' : ''); ?>>Enable Email</option>
-
+                        <option value="1" <? echo ($otpType == 1 ? 'selected' : ''); ?>>OTP Mobile</option>
+                        <option value="2" <? echo ($otpType == 2 ? 'selected' : ''); ?>>OTP Email</option>
+                        <option value="3" <? echo ($otpType == 3 ? 'selected' : ''); ?>>OTP WhatsApp</option>
                     </select>
                 </div>
             </div>

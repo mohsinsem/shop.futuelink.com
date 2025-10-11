@@ -39,7 +39,6 @@ if($rwSettings->ServicesOnApproval == 1){
 }
 if (isset($_POST['txtTitle']))
 {
-	
 	$delTime = isset($_POST['txtDeliveryTime']) ? check_input($_POST['txtDeliveryTime'], $objDBCD14->dbh) : '';
 	$productTitle = isset($_POST['txtTitle']) ? check_input($_POST['txtTitle'], $objDBCD14->dbh) : '';
 	$price = isset($_POST['txtPrice']) ? check_input($_POST['txtPrice'], $objDBCD14->dbh) : '';
@@ -55,6 +54,10 @@ if (isset($_POST['txtTitle']))
 
 	//$showSiteBanner = isset($_POST['isShowMAinSiteBanner']) ? 1 : '';
 	$brandId = isset($_POST['brandId']) ? $_POST['brandId'] : '0';
+	
+	$apiId = isset($_POST['apiId']) ? $_POST['apiId'] : '0';
+	$apiServiceId = isset($_POST['apiServiceId']) ? $_POST['apiServiceId'] : '0';
+
 	if($brandId < 1){
 		$brandId = 0;
 	}
@@ -98,7 +101,8 @@ if (isset($_POST['txtTitle']))
 				$slug = trim($slug, '-');
 								
 				$objDBCD14->execute("INSERT INTO tbl_gf_store_services (ServiceTitle, Price, CostPrice, MinQty, MaxQty, ShortDetails, Description, 
-				CustId, DeliveryTime,Status,ServiceType,ShpType,ServiceWeight,Slug) VALUES ('$productTitle', '$price', '$costPrice', '$minQty', '$maxQty', '$details', '$description','$customerId','$delTime',2,'$serviceType','$shpType','$serviceWeight','$slug')");
+				CustId, DeliveryTime,Status,ServiceType,ShpType,ServiceWeight,Slug, APIId, APIServiceId) VALUES ('$productTitle', '$price', '$costPrice', '$minQty', '$maxQty', '$details', '$description','$customerId','$delTime',2,'$serviceType','$shpType','$serviceWeight','$slug', $apiId, 
+				$apiServiceId)");
 				$id = $objDBCD14->lastInsertedId();
 				
 				if($id){
@@ -201,7 +205,7 @@ if (isset($_POST['txtTitle']))
 			}
 			else{
 				
-				$objDBCD14->execute("UPDATE tbl_gf_store_services SET ServiceTitle = '$productTitle', Price = '$price', CostPrice = '$costPrice', MinQty = '$minQty', MaxQty = '$maxQty', ShortDetails = '$details' , Description = '$description', DeliveryTime = '$delTime', ServiceType = '$serviceType' ,ShpType = '$shpType', ServiceWeight = '$serviceWeight' WHERE Id = '$id'");
+				$objDBCD14->execute("UPDATE tbl_gf_store_services SET ServiceTitle = '$productTitle', Price = '$price', CostPrice = '$costPrice', MinQty = '$minQty', MaxQty = '$maxQty', ShortDetails = '$details' , Description = '$description', DeliveryTime = '$delTime', ServiceType = '$serviceType' ,ShpType = '$shpType', ServiceWeight = '$serviceWeight', APIId = '$apiId', APIServiceId = '$apiServiceId' WHERE Id = '$id'");
 				
 				if($showSiteHome == ''){
 					$objDBCD14->execute("UPDATE tbl_gf_store_services SET IsShowMAinSiteHome = '0' WHERE Id = '$id'");
@@ -415,27 +419,44 @@ if (isset($_POST['txtTitle']))
 	}
 	
 	
-	if($_POST['fieldType']){
-		
+	if($_POST['fieldType'])
+	{
 		$fields = $_POST['fieldType'];
 		$fieldNames = $_POST['txtFieldName'];
 		$descs = $_POST['txtDescription'];
-		
+		$apiFields = $_POST['apiField'];
 		
 		$objDBCD14->execute("DELETE FROM tbl_gf_custom_store_fields WHERE StoreServiceId = '$id'");
-		foreach($fields as $key=>$singleField){
+		foreach($fields AS $key => $singleField){
 			
 			$fieldType = isset($singleField) ? check_input($singleField, $objDBCD14->dbh) : '';
 			$fieldName = isset($fieldNames[$key]) ? check_input($fieldNames[$key], $objDBCD14->dbh) : '';
 			$fieldDescription = isset($descs[$key]) ? check_input($descs[$key], $objDBCD14->dbh) : '';
+			$apiField = isset($apiFields[$key]) ? check_input($apiFields[$key], $objDBCD14->dbh) : '';
 			
-			if($fieldType){
-				$objDBCD14->execute("INSERT INTO tbl_gf_custom_store_fields (StoreServiceId, FieldType , FieldName , FieldDescription) VALUES ('$id','$fieldType','$fieldName','$fieldDescription')");
-				
+			if($fieldType)
+			{
+				// This is for parent entry
+				$objDBCD14->execute("INSERT INTO tbl_gf_custom_store_fields (StoreServiceId, FieldType, FieldName, FieldDescription, APIField, ParentId) VALUES ('$id','$fieldType','$fieldName','$fieldDescription', '$apiField', 0)");
+				$lastFieldId = $objDBCD14->lastInsertedId();	
+
+				$number =  $key+1;
+				// get array of api fields.
+				if($_POST['apiField_'.$number]){
+					
+					$childKeys = isset($_POST['apiField_'.$number]) ? $_POST['apiField_'.$number] : array();
+					foreach($childKeys as $single){
+
+						if($single != ''){
+							
+							// This is for child entry
+							$objDBCD14->execute("INSERT INTO tbl_gf_custom_store_fields (StoreServiceId, FieldType, FieldName, FieldDescription, APIField, ParentId) VALUES ('$id','$fieldType','$fieldName','$fieldDescription', '$single', '$lastFieldId')");
+						}
+					}
+				}
 			}
 		}
 	}
-	
 }
 
 if($file != '')
@@ -466,6 +487,15 @@ if($id > 0)
 
 		$brandIdDb = isset($rowBrand->BrandId) ? $rowBrand->BrandId : '';
 		$catIdDb = isset($rowBrand->CategoryId) ? $rowBrand->CategoryId : '';
+
+		$apiId = $row->APIId;
+		$apiServiceId = $row->APIServiceId;
+
+		if (isset($_POST['txtTitle']) && $apiServiceId > 0)
+		{
+			$message .= '<br />Please check if there is any mapping required for custom fields!';
+		}
+	
 	}
 	else{
 		echo "<script>window.location = '/shop-rtlservices.php'</script>";
@@ -483,9 +513,45 @@ $rsCustomer = $objDBCD14->queryUniqueObject("SELECT StoreNoOfProductsCanAdd FROM
 $totalservicesAllow = $rsCustomer->StoreNoOfProductsCanAdd;
 
  
-$rsFields = $objDBCD14->query("SELECT * FROM tbl_gf_custom_store_fields WHERE StoreServiceId = '$id'");
+$rsFields = $objDBCD14->query("SELECT * FROM tbl_gf_custom_store_fields WHERE ParentId = 0 AND StoreServiceId = '$id'");
 $totalrsFields = $objDBCD14->numRows($rsFields);
 
+
+//$apiServiceId 	= isset($_POST['apiServiceId']) ? $_POST['apiServiceId'] : '0';
+//$id 			= isset($_POST['id']) ? $_POST['id'] : '0';
+
+$serviceId = 0;
+
+$rsFields1 = $objDBCD14->query("SELECT * FROM tbl_gf_supplier_services_fields WHERE APIId = '$apiId' AND ServiceId = '$apiServiceId' AND CustomerId = '".$_SESSION['GSM_FUS_ECustomerId']."' AND ServiceType = '1' ORDER BY Id");
+$countFields = $objDBCD14->numRows($rsFields1);
+
+$html = '';	
+$i = 0;
+if($countFields > 0){
+	while($row = $objDBCD14->fetchNextObject($rsFields1))
+	{
+		$class 		= 'missing';
+		$classIcon  = 'clock';
+		$fieldName  = $row->FieldName;
+
+		// check if added already.
+		if($id > 0){
+			$rsCheckFieldDetails = $objDBCD14->queryUniqueObject("SELECT Id FROM tbl_gf_custom_store_fields WHERE StoreServiceId = '$id' AND APIField = '$fieldName'");
+			
+			if(isset($rsCheckFieldDetails->Id)){
+				$class 		= 'present';
+				$classIcon  = 'check';
+			}
+		}
+		
+
+		$html.='<li class="'.$class.'">
+			<i class="fa fa-'.$classIcon.' status"></i>
+			<span class="text">'.$fieldName.'</span>
+			<button class="copy-btn" title="Copy field" data-copy="'.$fieldName.'"><i class="fa fa-copy"></i></button>
+		</li>';
+	}
+}
 
 include "template$THEME/shop-rtladd.php";
 include 'footer.php';

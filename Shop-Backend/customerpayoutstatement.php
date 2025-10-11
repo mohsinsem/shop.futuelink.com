@@ -13,7 +13,14 @@ $invNo = isset($_REQUEST['txtInv']) ? check_input($_REQUEST['txtInv'], $objDBCD1
 $email = isset($_REQUEST['txtEmail']) ? check_input($_REQUEST['txtEmail'], $objDBCD14->dbh) : '';
 
 if($type == 1){
-	$strWhere .= " And (cs.Description LIKE '%Money out%' || cs.Description LIKE '%Rebate%')";
+	$strWhere .= " AND (
+        (cs.Description LIKE '%Money out%' OR cs.Description LIKE '%Rebate%')
+        AND cs.Description NOT LIKE '%Cancel%'
+        AND cs.Comments NOT LIKE '%payment is deducted from your balance%'
+        -- AND cs.Comments NOT LIKE '%We rebated%Total credits deducted%'
+        AND cs.Comments NOT LIKE '%disputed%'
+        AND cs.Comments NOT LIKE '%duplicate%'
+    )";
 	$txtlqry .= "&type=1";
 }
 if($invNo != ''){
@@ -23,7 +30,7 @@ if($invNo != ''){
 if($email!= '')
 {
 	$strWhere .= " AND ct.UserName LIKE '%$email%'";
-	$txtlqry = "&txtEmail=".$email;
+	$txtlqry .= "&txtEmail=".$email;
 }
 if(isset($_REQUEST['txtFromDt']))
 {
@@ -67,7 +74,6 @@ $limit = 100;
 $thisp = $eu + $limit;
 $back = $eu - $limit;
 $next = $eu + $limit;
-
 
 $rsHistoryTotal = $objDBCD14->queryUniqueObject("SELECT SUM(Fee) as TotalFee, SUM(REPLACE(Credits, '-', '')) as TotalCredits,ct.UserName, Description, cs.Comments, Credits, CreditsLeft, Fee, DATE(HistoryDtTm) AS HistoryDtTm FROM tbl_gf_customer_statement  cs LEFT JOIN tbl_gf_customers as ct ON cs.CustomerId = ct.CustomerId WHERE cs.CustomerId != '' $strWhere ORDER BY HistoryId DESC");
 

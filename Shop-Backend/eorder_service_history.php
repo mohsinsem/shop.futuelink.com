@@ -74,7 +74,7 @@ if($orderIdAndUniqueNo != '')
 }
 
 
-$qry = "SELECT so.StoreId, op.TransactionId, pst.PaymentStatus as 'PStatusText', pst.PaymentStatusId, ss.Price, ss.DeliveryTime, oi.Id as OrderItemId, so.RequestedAt, ct.UserName as Email, CONCAT(op.`FirstName`, ' ', op.`LastName`) as CustName , CONCAT(cst.`FirstName`, ' ', cst.`LastName`) as StoreOwnerName , so.OrderStatusId, so.Id as OrderId , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic FROM tbl_gf_store_order_items oi 
+$qry = "SELECT so.StoreId, op.TransactionId, pst.PaymentStatus as 'PStatusText', pst.PaymentStatusId, ss.Price, ss.DeliveryTime, oi.Id as OrderItemId, so.RequestedAt, ct.UserName as Email, CONCAT(op.`FirstName`, ' ', op.`LastName`) as CustName , CONCAT(cst.`FirstName`, ' ', cst.`LastName`) as StoreOwnerName , so.OrderStatusId, so.Id as OrderId , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic, ap.APITitle, ssp.ServiceName, ssp.ServiceTime FROM tbl_gf_store_order_items oi 
 LEFT JOIN tbl_gf_store_services ss on oi.ServiceId = ss.Id 
 LEFT JOIN tbl_gf_store_orders so on so.Id = oi.OrderId 
 LEFT JOIN tbl_gf_customers c on c.CustomerId = so.CustomerId 
@@ -83,7 +83,9 @@ LEFT JOIN tbl_gf_store_services_status sss on oi.Status = sss.Id
 LEFT JOIN tbl_gf_customers ct on so.CustomerId = ct.CustomerId  
 LEFT JOIN tbl_gf_customers cst on cst.CustomerId = so.StoreId  
 LEFT JOIN tbl_gf_payment_status pst on op.PaymentStatus = pst.PaymentStatusId  
-WHERE so.StoreId > 0 AND op.PaymentStatus = 2 {$searchConcat} ORDER BY so.Id DESC";
+LEFT JOIN tbl_gf_api ap on ap.APIId = oi.ItemAPIId  
+LEFT JOIN tbl_gf_supplier_services ssp on ssp.ServiceId = oi.ItemAPIServiceId  
+WHERE so.StoreId > 0 AND op.PaymentStatus = 2 {$searchConcat} GROUP BY oi.OrderId ORDER BY so.Id DESC";
 
 $rsDataStoreOrders = $objDBCD14->query($qry . " LIMIT $eu, $limit");
 $countStoreOrders = $objDBCD14->numRows($rsDataStoreOrders);
@@ -229,7 +231,7 @@ include 'bckdmenu.php'; ?>
 										<tr>
 											<th nowrap="nowrap" width="3%">Sr. #</th>
 											<th nowrap="nowrap" width="3%">Order#</th>
-											<th nowrap="nowrap" width="15%">Service</th>
+											<th nowrap="nowrap" width="20%">Service</th>
 											<th>Email</th>
 											<th>Date</th>
 											<th>Custom Fields</th>
@@ -271,6 +273,12 @@ include 'bckdmenu.php'; ?>
 														$imgIcon = '<img style=""  data-toggle="tooltip"  title="Pending" src="'.getDomainName().'/template1/img/icons/or_pending.png"></img>';
 													
 													
+												$details = '';
+												if($row->APITitle){
+													$details .= '<b>Api: </b> '. $row->APITitle . '<br>';
+													$details .= '<b>Order# :</b> '. $row->OrderIdFromServer . '<br>';
+													//$details .= '<b>Time:</b> '. $row->ServiceTime;
+												}
 												?>
 												
                                             <tr class="btn-reveal-trigger <? echo ($row->IsDisabled == 1 ? 'disableRow' : ''); ?>" id="rowId_<? echo $row->OrderItemId; ?>">
@@ -312,6 +320,9 @@ include 'bckdmenu.php'; ?>
 													</span>
 													
 													
+													<span style="color:#938c8c; display: block; margin-top: 15px;">
+														<? echo $details; ?>
+													</span>
                                                 </td>
 												
 												<td style=" width: 100px; ">

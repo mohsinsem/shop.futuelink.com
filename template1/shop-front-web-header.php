@@ -253,6 +253,49 @@ if(isset($full_link_exploded[2])){
 		.iTRDZL .add-item{
 			margin-right: -3px;
 		}
+
+        ul.equal-width {
+         display: flex;
+         padding: 0;
+         margin: 0;
+         list-style: none;
+         gap: 5px;
+         width: 100%;
+         }
+         ul.equal-width > li {
+         flex: 1; /* all li take equal width */
+         text-align: center; /* optional */
+         padding: 2px 0px;
+         /* min-width: 139px; */
+         margin: 0 auto;
+         float: none;
+         display: block !important;
+         }
+         .main_btn_m{
+            padding: 10px;
+         }
+         .bg-light-green{
+            padding: 1px 0px;
+         }
+          ul.equal-width > li a{
+            font-weight: 400;
+            color: #fff;
+            padding: 3px;
+          }
+          ul.equal-width > li a:hover{
+            color: #fec739;
+          }
+          ul.equal-width > li > a.active{
+            color: #fec739 !important;
+            font-weight: 600 !important;
+          }
+          .container-fluid-custom{
+            width: 90%;
+          }
+          .logo {
+                width: 155px;
+                padding: 8px 0px;
+            }
 	</style>
 
 <?
@@ -299,14 +342,14 @@ if(isset($full_link_exploded[2])){
 <header>
     <!--first menu start-->
     <div class="bg-green shadow">
-        <div class="container">
+        <div class="container-fluid container-fluid-custom">
             <div class="row align-items-center">
-                <div class="col-md-3 mr-auto col-6 pl-0">
+                <div class="col-md-2 mr-auto col-6 pl-0">
                     <a href="<? echo str_replace('/storecheckout','',$planURL);?>">
                         <img src="<?php echo @$BASE_URL.$LOGO_PATH; ?>" alt="" class="logo">
                     </a>
                 </div>
-                <div class="col-lg-6 col-md-9 pl-lg-0 pr-lg-0 d-md-inline-block d-none">
+                <div class="col-lg-7 col-md-9 pl-lg-0 pr-lg-0 d-md-inline-block d-none">
                     <form action="<?php echo @$BASE_URL; ?>shop/products" method="post" id="searchForm">
                         <div class="search">
                             <select class="form-control float-left w-30" name="catID">
@@ -338,7 +381,7 @@ if(isset($full_link_exploded[2])){
                     </form>
                 </div>
                 <div class="col-md-3 pr-lg-0 d-lg-inline-block d-none">
-                    <ul class="pl-0 ml-0 shipping">
+                    <!-- <ul class="pl-0 ml-0 shipping">
                         <li class="d-lg-flex d-none">
                             <img src="<?php echo @$BASE_URL.'template1/newTheme/shop_assets/'; ?>images/truck.png"
                                 height="30" alt="">
@@ -350,10 +393,54 @@ if(isset($full_link_exploded[2])){
                             <span>
                                 <a href="#" title="What's app"><? echo $rowSettings->Phone; ?></a> 
 								<? if(trim($EDIT_TXT) != '') echo str_replace('ANCHORLINK', '<a class="editLink editLinkPhoneNo" href="'.$BASE_URL.$BACKEND_FOLDER.'settings.php?frmId=57&fTypeId=13" target="blank"><i class="fa fa-edit"></i></a>', $EDIT_TXT); ?>
-								<!-- +971566297999 -->
+								
                             </span>
                         </li>
-                    </ul>
+                    </ul> -->
+
+
+                    <div class="form-inline cart d-xl-block d-none">
+                        <ul class="d-flex justify-content-end mb-0 pl-0 mt-3 mt-md-0">
+                            <? 
+                                if(isset($_SESSION['GSM_FUS_ECustomerId'])){ ?>
+                            <li class="dropdown">
+                                <? echo $_SESSION['EFName']; ?> <br />
+                                <a class="dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    My Account
+                                </a>
+                                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                    <a class="dropdown-item" href="<? echo $BASE_URL;?>shop/account">My Profile</a>
+                                    <a class="dropdown-item" href="<? echo $BASE_URL;?>shop/orders">Dashboard</a>
+                                    <a class="dropdown-item" href="<? echo $BASE_URL;?>shop/invoices">Invoices</a>
+                                    <a class="dropdown-item" href="<? echo $BASE_URL;?>shop/history">Order History</a>
+                                    <a class="dropdown-item" href="<? echo $BASE_URL;?>shop/signout">Sign Out</a>
+                                </div>
+                            </li>
+                            <?php }else{ ?>
+                                    <? if($rowSettings->Registeration == 1){ ?>
+                                        <li><a class="nav-link heading_login" href="<?php echo @$BASE_URL; ?>shop/register"><i class="fas fa-user-plus"></i> Sign
+                                    up </a></li>
+                                    <? } ?>
+                                    
+                                    <li><a class="nav-link heading_login" href="<?php echo @$BASE_URL; ?>shop/login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                            <?php }
+                            
+                            $totalItems = isset($_SESSION["CART_PRODUCTS_STORE".$storeId]) ? count($_SESSION["CART_PRODUCTS_STORE".$storeId]) : array();
+                            ?>
+                            <li class=" pl-lg-4 ml-2 pl-3 mt-2">
+                                <a class="d-md-inline d-none <? echo ($totalItems < 1 ? 'noStoreItemsInCart' : 'checkoutProcessStore'); ?>" href="javascript:void(0)">
+                                    <div class="position-relative">
+                                        <i class="fas fa-shopping-cart text-white font-30"></i>
+                                        <span class="cart_add vincent_cart_item_counter">
+                                            <? echo isset($_SESSION["CART_PRODUCTS_STORE".$storeId]) ? count($_SESSION["CART_PRODUCTS_STORE".$storeId]) : '0'; ?>
+                                        </span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
                 </div>
                 <div class="col-2 ml-auto d-md-none d-inline-block">
                     <i class="fas fa-search search_icon search-icon"></i>
@@ -389,7 +476,7 @@ if(isset($full_link_exploded[2])){
     </div>
     <!--second menu start-->
     <div class="bg-light-green">
-        <div class="container">
+        <div class="container-fluid container-fluid-custom">
             <nav class="navbar navbar-expand-xl navbar-light px-0">
                 <!-- <ul class="header_nav  pl-0 d-flex mb-0">
                     <li class="listing_drop dropdown  d-flex align-items-center pr-xl-0 pr-5">
@@ -503,7 +590,7 @@ if(isset($full_link_exploded[2])){
                     <span class="fas fa-bars text-light"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul class="navbar-nav pt-lg-0 pt-3"> 
+                    <!-- <ul class="navbar-nav pt-lg-0 pt-3"> 
                         
 						<li class="nav-item">
 							<a class="nav-link <? echo $activeLinkHome; ?>" href="<?php echo @$BASE_URL; ?>">Home</a>
@@ -522,12 +609,32 @@ if(isset($full_link_exploded[2])){
 							<?php } ?>	
                         </li>
 						
-						<? echo $strHeaderLnks; ?>
+						<? //echo $strHeaderLnks; ?>
 						
                         
-                    </ul>
+                    </ul> -->
+
+                    <ul class="header_nav  pl-0 d-flex mb-0 equal-width">
+                        <?php 
+                            $rsHomeCatProds = getMenuCategoriesWithBrands($objDBCD14);															
+                            while($row = $objDBCD14->fetchNextObject($rsHomeCatProds)){ 
+                                
+                                $rsCats1 = $count = '';
+                                $rsCats1 = $objDBCD14->query("SELECT * FROM tbl_gf_category_brands WHERE CatId = " . $row->CategoryId . " ORDER BY BrandName ASC");
+                                $count = $objDBCD14->numRows($rsCats1);
+
+                                $link = '?ct_id='.str_replace(' ','-',$row->Category);
+                            ?>
+
+                            <li class="nav-item">    
+                                <a class="nav-link <? echo $catId == $row->CategoryId ? 'active' : ''?>" href="<?php echo $link; ?>"> <? echo $row->Category; ?> </a>
+                            </li>
+
+                    <? } ?>
+                </ul>
+                
                 </div>
-                <div class="form-inline cart d-xl-block d-none">
+                <!-- <div class="form-inline cart d-xl-block d-none">
                     <ul class="d-flex justify-content-end mb-0 pl-0 mt-3 mt-md-0">
                         <? 
 							if(isset($_SESSION['GSM_FUS_ECustomerId'])){ ?>
@@ -567,7 +674,7 @@ if(isset($full_link_exploded[2])){
                             </a>
                         </li>
                     </ul>
-                </div>
+                </div> -->
             </nav>
         </div>
     </div>

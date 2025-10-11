@@ -1,0 +1,471 @@
+<? include "template$THEME/shop-front-header.php"; 
+
+$isLoginDisable = 0;
+$checkIp = ipBlocked($objDBCD14);   
+if($checkIp == true){
+	$isLoginDisable = 1;	
+}
+?>
+<script src='https://www.google.com/recaptcha/api.js'></script>
+<style>		
+	.user-access-page {
+		padding: 50px 0px 50px 0px;
+	}
+	.main-container{
+		padding-bottom: 30px;
+	}
+	body .theme-button{
+		background: linear-gradient(120deg, #103178 0%, #103178 100%);
+	}
+	.user-access-page .main-container .login-form input{
+		border: 1px solid #d3d5de !important;
+	}
+	.user-access-page .main-container .login-form input{
+		height: 45px !important;
+	}
+	.box .box-category {
+		padding: 9px 13px;
+	}
+	.box-category ul {
+		list-style: none;
+		padding: 0px;
+		margin: 0px;
+		line-height: 2.6;
+		font-size: 0.9286em;
+	}
+	.box .box-heading {
+		background: #1d4293;
+		border-bottom: 1px solid #ddd;
+		font-size: 0.9286em;
+		font-weight: 700;
+		line-height: 1.4;
+		padding: 4px 0px;
+		margin: 0;
+		text-transform: uppercase;
+		position: relative;
+		-webkit-transition: all 0.25s ease 0s;
+		-moz-transition: all 0.25s ease 0s;
+		transition: all 0.25s ease 0s;
+		border-radius: 6px 6px 0 0;
+		-webkit-border-radius: 6px 6px 0 0;
+		-moz-border-radius: 6px 6px 0 0;
+	}
+	
+	.fb {
+	  background-color: #3B5998;
+	  color: white;
+	}
+	
+	.fb:hover {
+	  background-color: #3b5998cc;
+	  color: white !important;
+	}
+
+	.google {
+	  background-color: #dd4b39;
+	  color: white;
+	}
+	.google:hover  {
+	  background-color: #dd4b39d4;
+	  color: white !important;
+	}
+	.col{
+		margin-top: 30px;
+	}
+	.iti {
+		width: 100%;
+		margin-bottom: 20px;
+	}
+	#country{
+		margin-bottom: 20px;
+	}
+	.user-access-page .main-container .login-form input{
+		margin-bottom: 2px;
+	}
+	.help-block{
+		color: #aeaeae;
+	}
+
+	.inner-box {
+		background: #fff;
+		border-radius: 12px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+		padding: 30px;
+		height: 100%;
+	}
+	.inner-box h2 {
+		margin-bottom: 20px;
+		font-size: 21px !important;
+	}
+	.product-item {
+		display: flex;
+		align-items: center;
+		gap: 15px;
+		margin-bottom: 20px;
+		padding-bottom: 20px;
+		border-bottom: 1px solid #e9ecef;
+	}
+	.product-image-placeholder {
+		width: 80px;
+		height: 80px;
+		background-color: #f8f9fa;
+		border: 1px solid #e9ecef;
+		border-radius: 8px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		position: relative;
+	}
+	.placeholder-text {
+		color: #6c757d;
+		font-size: 20px;
+		font-weight: 600;
+		text-align: center;
+		line-height: 1;
+	}
+	.product-details h4 {
+		margin: 0 0 5px 0;
+		color: #333;
+		font-size: 16px;
+		font-weight: 600;
+	}
+	.product-details p {
+		margin: 0;
+		color: #666;
+		font-size: 14px;
+	}
+	.checkout-custom-field{
+		line-height: 1.3;
+	}
+	.user-access-page .main-container .inner-box {
+		padding: 35px 29px 10px 29px;
+		min-height: 390px;
+	}
+	.total-section {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-top: 2px;
+		/* border-top: 2px solid #e9ecef; */
+		margin-top: 20px;
+	}
+	.total-label {
+		font-size: 20px;
+		font-weight: 600;
+		color: #333;
+	}
+	.total-amount {
+		font-size: 24px;
+		font-weight: 700;
+		color: #333;
+	}
+	.product-price {
+		font-size: 18px;
+		font-weight: 600;
+		color: #333;
+		margin-left: auto;
+	}
+	.product-image-placeholder img {
+		height: 60px;
+		border-radius: 7%;
+		width: 60px;
+	}
+	.order-summary h6{
+		font-size: 15px;
+	}
+	.security-code-container {
+		background: #f8f9fa;
+		border: 1px solid #dee2e6;
+		border-radius: 4px;
+		padding: 14px;
+		margin-top: 10px;
+	}
+	.row.align-items-start {
+		display: flex;
+		align-items: start;
+		gap: 15px;
+	}
+	.security-code-display {
+		font-size: 18px;
+		font-weight: bold;
+		color: #1d4293d6;
+		text-align: center;
+		padding: 10px;
+		background: #fff;
+		border-radius: 4px;
+		border: 1px solid #dee2e6;
+	}
+	.btn-sm.btn-link {
+		color: #1d4293d6;
+		text-decoration: none;
+		border: none;
+		background: none;
+		cursor: pointer;
+		transition: color 0.3s ease;
+	}
+	.form-actions {
+		display: flex;
+		gap: 15px;
+		align-items: center;
+	}
+</style>	
+	<div class="container main-page-wrapper user-access-page">
+		<?
+		
+		$rsSetings = $objDBCD14->queryUniqueObject("SELECT CanLoginFrmFb, CanLoginFrmGoogle FROM tbl_gf_email_settings");
+		
+		$LOGO_PATH = '';
+		$FAV_ICO = '';
+
+		$rSetLogo = $objDBCD14->query("SELECT LogoId, LogoPath FROM tbl_gf_logo WHERE DisableLogo = 0 AND LogoId IN (4)");
+		while($rw = $objDBCD14->fetchNextObject($rSetLogo))
+		{
+			if (isset($rw->LogoPath) && $rw->LogoPath != '')
+			{
+				if($rw->LogoId == '4')
+					$LOGO_PATH = "uplds$THEME/".$rw->LogoPath;
+			}
+		}
+		?>
+
+		<div class="main-container row">
+			<div class="col-md-7">
+				<div class="inner-box">
+
+					<? 
+						if(trim($errorMsg) != '')
+							echo '<div class="alert alert-danger mt-lg" id="contactError"><strong>Error! </strong>   '.$errorMsg.'</div>';
+						if(isset($_REQUEST['errorMsg']) && $_REQUEST['errorMsg'] != '')
+							echo '<div class="alert alert-danger mt-lg" id="contactError"><strong>Error! </strong>   '.$_REQUEST['errorMsg'].'</div>';
+						if(isset($_REQUEST['prc']) && $_REQUEST['prc'] != '')
+							echo '<div class="alert alert-success mt-lg" id="contactSuccess"><strong>Email found! </strong>Please enter your password to login</div>';
+					?>
+					
+					<div class="checkout-header">
+					<h2>Checkout</h2>
+					<p>Complete your order by providing your information and selecting payment method.</p>
+					</div>
+					
+					<?php if($isLoginDisable == 1){
+							echo '<div class="alert alert-danger mt-lg" id="contactError"><strong>Error! </strong>Your IP is Blocked, Please contact admin to unblock.</div>';
+					}else{ ?>
+						<form  method="POST" class="login-form" autocomplete="off">
+
+						<p class="text text-success"><? echo '<b> Email: ' .  $_SESSION['LoginEmail']; ?> </b></p>
+						<div class="form-group">
+							<label for="password">Password *</label>
+							<input type="password" id="password" name="txtPassword" class="form-control" value="<?php if($usrPwd != '') echo $usrPwd;?>" placeholder="Please Enter your password">
+							<span class="help-block">Enter the password for your account..</span>
+						</div>	
+							<div class="form-group  mt-3">
+								<label for="loginSecurityCode">Security Verification *</label>
+								<div class="security-code-container">
+									<div class="row">
+										<div class="col-md-5">
+											<div class="security-code-display" id="securityCodeDisplay">
+												<?php
+													// init variables
+													$min_number = 1;
+													$max_number = 15;
+													
+													// generating random numbers
+													$random_number1 = mt_rand($min_number, $max_number);
+													$random_number2 = mt_rand($min_number, $max_number);
+													
+													$securityCodeDetails =  $random_number1 . ' + ' . $random_number2 . ' = ?';
+													$_SESSION['security_code'] = $random_number1 + $random_number2;
+
+													echo $securityCodeDetails;
+
+												?>
+										</div>
+											<!-- <button type="button" class="btn btn-sm btn-link" onclick="generateCheckoutSecurityCode()" style="margin-top: 5px; padding: 0; font-size: 12px;" fdprocessedid="5xa7ca">
+												<i class="fa fa-refresh"></i> New Code
+											</button> -->
+										</div>
+										<div class="col-md-7">
+											<input type="text" id="loginSecurityCode" name="security_code" class="form-control" placeholder="Enter the sum " maxlength="2" required="" fdprocessedid="9eculs">
+											<small class="form-text text-muted">Please solve the math problem above to
+												verify you're human</small>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+							<? if($_SERVER['HTTP_HOST'] != 'localhost') { ?>
+								<div class="form-group text-center">
+								<div class="g-recaptcha" style=" text-align: center; margin: 8px 20%; /* width: 100%; */ " data-sitekey="<? echo $GOOGLE_CAPTCHA_SITE_KEY;?>"></div>
+								</div>
+							<? } ?>
+							
+							<div class="form-actions">
+								<button type="submit" class="theme-button" style="line-height: 40px;"><span></span>Login & Continue</button>
+								<button type="button" onclick="window.location='retail-checkout.php'" class="btn btn-secondary" style=" background: #fec739; " > Back</button>
+							</div>
+
+							<div id="response"> </div>
+						</form>
+					<? } ?>
+				</div> <!-- /.inner-box -->
+			</div>
+			<div class="col-md-5">
+				<div class="inner-box">
+					<h2>Summary</h2>
+					<div class="checkout-right">
+						<div class="order-summary">
+						<? 
+						if($totalItems > 0 && isset($_SESSION["CART_PRODUCTS_STORE".$storeId]))
+						{
+							$total = 0;
+							foreach ($_SESSION["CART_PRODUCTS_STORE".$storeId] as $cartItem)
+							{
+								$price 		= $cartItem['productPrice'];
+								$qty 		= $cartItem['productQty'];	
+								$serviceId  = $cartItem['Id'];
+								$apiId 		= $cartItem['apiId'];
+								$apiServiceId = $cartItem['apiServiceId'];
+
+								$total += ($price*$qty);
+								$rwServiceDetails = $objDBCD14->queryUniqueObject("SELECT * FROM tbl_gf_store_services WHERE Id = '$serviceId'");
+
+								$image = !empty($rwServiceDetails->Pic) 
+								? $BASE_URL . 'uplds1/' . $rwServiceDetails->Pic 
+								: $BASE_URL . 'uplds1/store_services/store_default_img.jpg';
+
+								$fields = '';
+								if(isset($cartItem['custom_fields'.$storeId.'_'.$serviceId])){
+
+									foreach ($cartItem['custom_fields'.$storeId.'_'.$serviceId] as $key => $value)
+									{
+										$fields .= '<p class="checkout-custom-field" style="font-size:11px;color:#666;margin:2px 0;">' . $key. ': <b>'. $value . '</b> </p>';
+									}
+								}
+							?>
+								<h6> <? echo $rwServiceDetails->ServiceTitle; ?> </h6>
+								<div class="product-item">
+									<!-- Default placeholder image when no product image available -->
+									<div class="product-image-placeholder">
+										<!-- <span class="placeholder-text">AN</span> -->
+										<img class="img-fluid img-responsive" src="<? echo $image; ?>" alt="<? echo $rwServiceDetails->ServiceTitle; ?>" />
+									</div>
+									<div class="product-details">
+										<p><? echo ($rwServiceDetails->ServiceType == 1 ? 'Digital' : 'Physical'); ?> Service  <br> </p>
+
+										<p class="checkout-custom-field" style="font-size:11px;color:#666;margin:2px 0;">Quantity: <? echo $qty; ?></p>
+										<? echo $fields; ?>     
+									</div>
+									<div class="product-price">
+										$<? echo number_format($price, 2); ?>                   
+									</div>
+							</div>
+						<? } } ?>	
+
+							<div class="total-section">
+								<div class="total-label">Total</div>
+								<div class="total-amount">$<? echo number_format($total, 2); ?> </div>
+							</div>
+								</div> <!-- /.inner-box -->
+							</div>
+						</div> 
+					</div> 
+				</div> 
+			</div> 
+	</div> 
+
+<? include "template$THEME/shop-front-footer.php"; ?>
+
+
+<script>
+	$(document).ready(function () {
+	$('#frmCheckEmail').on('submit', function (e) {
+		e.preventDefault();
+
+		$('#response').stop(true, true).fadeIn(); // stop old animations
+
+		let email = $('#email').val()?.trim() || '';
+		let captchaResponse = grecaptcha.getResponse(); // ✅ Google reCAPTCHA check
+
+		// Validation logic
+		if (email === '' && captchaResponse === '') {
+		showMessage('Please fill out all fields.', 'red');
+		return;
+		} else if (email === '') {
+		showMessage('Please enter your email.', 'red');
+		return;
+		} else if (captchaResponse === '') {
+		showMessage('Please complete the captcha.', 'red');
+		return;
+		}
+
+		// AJAX call
+		$.ajax({
+		url: 'include/ajax/modules/check_email_exist.php',
+		type: 'POST',
+		dataType: 'json',
+		data: { email: email, 'g-recaptcha-response': captchaResponse },
+		beforeSend: function () {
+			showMessage('Checking...', 'black', false); // no fadeout for loading
+		},
+		success: function (res) {
+			showMessage(res.message, res.status === 'success' ? 'green' : 'red');
+		},
+		error: function () {
+			showMessage('Something went wrong. Try again later.', 'red');
+		}
+		});
+	});
+
+	// 🔹 Helper function to show + fade out messages
+	function showMessage(message, color = 'black', autoHide = true) {
+		$('#response')
+		.html(`<p style="color:${color};">${message}</p>`)
+		.fadeIn();
+
+		if (autoHide) {
+		$('#response').delay(3000).fadeOut(500);
+		}
+	}
+	});
+
+
+	$(document).ready(function () {
+		// Parse current URL
+		const url = new URL(window.location.href);
+		
+		// Check if 'errorMsg' parameter exists
+		if (url.searchParams.has('errorMsg')) {
+
+			// Get the message if you need it
+			let errorMsg = url.searchParams.get('errorMsg');
+
+			// Example: Show it on page
+			//$('#response').html('<p style="color:red;">' + errorMsg + '</p>');
+
+			// Remove 'errorMsg' from URL (without reload)
+			url.searchParams.delete('errorMsg');
+			window.history.replaceState({}, document.title, url.pathname + url.search);
+
+			// Optionally fade out message after 3 seconds
+			setTimeout(() => $('.alert-danger').fadeOut(500), 3000);
+		}
+
+		// Check if 'errorMsg' parameter exists
+		if (url.searchParams.has('prc')) {
+
+			// Get the message if you need it
+			let prc = url.searchParams.get('prc');
+
+			// Example: Show it on page
+			//$('#response').html('<p style="color:red;">' + prc + '</p>');
+
+			// Remove 'errorMsg' from URL (without reload)
+			url.searchParams.delete('prc');
+			window.history.replaceState({}, document.title, url.pathname + url.search);
+
+			// Optionally fade out message after 3 seconds
+			setTimeout(() => $('.alert-success').fadeOut(500), 3000);
+		}
+
+	});
+</script>

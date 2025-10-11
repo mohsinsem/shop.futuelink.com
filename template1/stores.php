@@ -267,6 +267,39 @@
 		position: absolute;
 		pointer-events: none;
 	}
+	 .col-5th {
+	flex: 0 0 20%;
+	max-width: 20%;
+	padding: 0px 14px;
+	}
+	 #product-front img{
+		object-fit: contain !important;
+		width: 95%;
+   	}
+
+   /* Mobile (below 768px) — show 1 column */
+	@media (max-width: 767px) {
+		.col-5th {
+			flex: 0 0 100%;
+			max-width: 100%;
+		}
+		.view-all{
+		margin-top: 20px;
+		}
+		.heading-title{
+			font-size: 16px !important;
+			margin-bottom: 30px !important;
+		}
+		.main_btn_m{
+			margin-bottom: 22px !important;
+		}
+		.inner_panel .wrapper {
+			padding: 10px 0px !important;
+			width: 100%;
+			/* text-align: center; */
+			margin: 0 auto;
+		}
+	}
 </style>
 
 <!--
@@ -299,7 +332,7 @@
 -->
 
 
-<div class="container" id="stores">
+<div class="container-fluid container-fluid-custom" id="stores">
    
     <!--Best Seller items section start-->
     <section class="wrapper pt-50">
@@ -321,16 +354,11 @@
 		}
 
 		?>
-		<div class="col-md-3">
+		<div class="col-5th">
 			<div id="product-front">
 				<div class="product-image zoomWrapper">
-					<div class="lazyImagestyles__LazyContainer-sc-cl9o9m-2 frAsUK">
-						<div class="lazyImagestyles__FadeContainer-sc-cl9o9m-1 hIekte d-flex justify-content-center align-items-center w-100">
-						   <div style="transition: opacity 500ms ease-in-out 0s; opacity: 1; display: inline-block;">
-								 <img src="<? echo $image; ?>"  data-zoom-image="<? echo $image; ?>" class="zoomImg img-fluid img-responsive" alt="<? echo $rsStoresInfo->Name; ?>">
-							</div>
-						</div>
-					</div>
+						<img  class="img-fluid img-responsive" src="<? echo $image; ?>" alt="<? echo $rsStoresInfo->Name; ?>" />
+						
 					 
 					<!--<img  class="img-fluid img-responsive" src="<? echo $image; ?>" alt="" />-->
 				</div>
@@ -381,18 +409,10 @@
 			}
 			
            	        ?> 
-				<div class="col-md-3">
+				<div class="col-5th">
 					<div id="product-front">
 						<div class="product-image zoomWrapper">
-							<div class="lazyImagestyles__LazyContainer-sc-cl9o9m-2 frAsUK">
-								<div class="lazyImagestyles__FadeContainer-sc-cl9o9m-1 hIekte d-flex justify-content-center align-items-center w-100">
-								   <div style="transition: opacity 500ms ease-in-out 0s; opacity: 1; display: inline-block;">
-								  		 <img src="<? echo $image; ?>"  data-zoom-image="<? echo $image; ?>" class="zoomImg img-fluid img-responsive" alt="<? echo $singleStore['Name']; ?>">
-									</div>
-								</div>
-							</div>
-							 
-							<!--<img  class="img-fluid img-responsive" src="<? echo $image; ?>" alt="" />-->
+							<img  class="img-fluid img-responsive" src="<? echo $image; ?>" alt="<? echo $singleStore['Name']; ?>" />
 						</div>
 						<div class="stats">        	
 							<div class="stats-container">

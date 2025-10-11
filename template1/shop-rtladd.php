@@ -2,6 +2,45 @@
 <link rel="stylesheet" type="text/css" href="<? echo $BASE_URL;?>assets/plugins/jquery-multi-select/css/multi-select.css"/>
 <link rel="stylesheet" type="text/css" href="<? echo $BASE_URL;?>assets/plugins/richtext/src/richtext.min.css"/>
 <style>
+	.check-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	max-width: 300px;
+	}
+	.check-list li {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 12px;
+	border-bottom: 1px solid #eee;
+	font-size: 15px;
+	color: #212121;
+	}
+	.status {
+	width: 20px;
+	text-align: center;
+	}
+	.present .status {
+	color: green;
+	}
+	.missing .status {
+	color: #ff2e2ebf;
+	}
+	.text {
+	flex: 1;
+	}
+	.copy-btn {
+	background: none;
+	border: none;
+	cursor: pointer;
+	color: #555;
+	font-size: 16px;
+	}
+	.copy-btn:hover {
+	color: #000;
+	}
+
 	.checkbox {
 		width: 25%;
 		margin: 9px auto;
@@ -164,7 +203,11 @@
 	.select2-container .select2-selection--single{
 		height: 40px !important;
 	}
-	
+	.remove-api-field{
+		padding: 1px 5px 0px 6px !important;
+		height: 24px;
+		width: 24px;
+	}
 </style>
 <div class="content-body">
 	<!-- row -->
@@ -261,8 +304,12 @@
 			
 			if (this.value == '2') {
 				$('#fieldToToggle').show();
+				$('#dvAPI').hide();
+				$('#dvAPIService').hide();
 			} else {
 				$('#fieldToToggle').hide();
+				$('#dvAPI').show();
+				$('#dvAPIService').show();
 			}
 		});
 		
@@ -488,19 +535,42 @@
 		});
 	});
 	
-	var i=1;
+	<? if($id && $totalrsFields > 0){ ?>
+		var i= <? echo $totalrsFields + 1; ?>;
+	<? }else{ ?>
+		var i=1;
+	<? } ?>
+
 	var field_to_clone = $('#dynamic_field tr').last();
 	$('#addrow').click(function(){
 		i++;
 		var new_field_temp = field_to_clone.clone(true, true);
+		 // set id and data-id on new row
 		new_field_temp.attr({
-			id: i,
+			id: 'row_' + i,
 			class: 'dynamic-added'
-		});
+		}).attr('data-id', i);
+
 		new_field_temp.find('.removeInClone').remove();
 		new_field_temp.find('td').last().html('<button type="button" name="btnSave[]" id="row`+i+`" class="btn btn-delete btn_remove"><i class="fa fa-trash"></i></button>');
 		new_field_temp.find('input:not(:checkbox), select, textarea').val('');
 		new_field_temp.find('input:checkbox').prop('checked', false);
+
+		new_field_temp.find('.api-field-wrapper').find('.input-group').remove();
+		
+		// 🔹 update apiField names dynamically
+		new_field_temp.find('[name^="apiField_"]').each(function(){
+			$(this).attr('name', 'apiField_' + i + '[]');
+		});
+
+		new_field_temp.find('.add-api-field').each(function(){
+			$(this).attr('id', i);
+		});
+
+		 new_field_temp.find('.add-api-field').each(function() {
+			$(this).attr('data-id', i); // e.g. add_api_field_3
+		});
+
 		$('#dynamic_field').append(new_field_temp);
 	});
 
@@ -533,6 +603,59 @@
 		}
 	});
 	
+	$('#apiId').change(function(){
+
+		var apiId = $('#apiId').val();
+		if(apiId > 0)
+		{
+			$.ajax({
+				type: "POST",
+				async: false,
+				dataType: "json",
+				url: site_url+'include/ajax/modules/get_api_services.php',
+				data: {
+					apiId: apiId
+				},
+				success: function(result) {
+					$('#apiServiceId').html(result.html);
+				}
+			});
+		}
+		else
+		{
+			$('#apiServiceId').html('<option value="0">Select a Service</option>');			
+		}
+	});
+
+	$('#apiServiceId').change(function(){
+
+		var apiServiceId = $('#apiServiceId').val();
+		var apiId 		 = $('#apiId').val();
+
+		var urlParams = new URLSearchParams(window.location.search);
+		var id = urlParams.get('id') ? urlParams.get('id') : 0;
+		if(apiServiceId > 0)
+		{
+			$.ajax({
+				type: "POST",
+				async: false,
+				dataType: "json",
+				url: site_url+'include/ajax/modules/get_api_services_fields.php',
+				data: {
+					apiServiceId: apiServiceId,
+					id: id,
+					apiId: apiId
+				},
+				success: function(result) {
+					$('#checkList').html(result.html);
+				}
+			});
+		}
+		else
+		{
+			$('#checkList').html('');			
+		}
+	});
 
 //alert('<? echo $totalservicesAllow; ?>');
 <? 
@@ -586,5 +709,60 @@ $(".multi-select-placeholder").select2({
     allowClear: true
 });
  
+$(document).on("click", ".add-api-field", function() {
+    let wrapper = $(this).closest("td").find(".api-field-wrapper");
+
+	// Get the data-id from parent <tr>
+    //let rowId = $(this).closest("tr").data("id");
+	// let rowId = $(this).parent().parent().data("id"); 
+	let rowId = $(this).attr('data-id');
+
+	//$(this).hide();
+	
+    // Create a wrapper div for input + remove icon
+    let newField = $(`
+        <div class="input-group mt-2">
+            <input type="text" name="apiField_${rowId}[]" class="form-control" placeholder="Enter API Field">
+            <button class="btn btn-outline-danger remove-api-field" type="button">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+    `);
+
+    wrapper.append(newField);
+});
+
+// Remove field on click
+$(document).on("click", ".remove-api-field", function() {
+    $(this).closest(".input-group").remove();
+});
+
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.copy-btn');
+  if (!btn) return; // only run for .copy-btn clicks
+
+  e.preventDefault(); // stop form submission if button is inside form
+
+  // Get value from data-attribute (example: data-copy="something")
+  const valueToCopy = btn.getAttribute('data-copy') || btn.dataset.copy;
+
+  //alert(valueToCopy);
+
+  if (!valueToCopy) return;
+
+  // ✅ Copy to clipboard
+  navigator.clipboard.writeText(valueToCopy).then(() => {
+    // ✅ change icon to checkmark
+    const icon = btn.querySelector('i');
+    if (icon) {
+      //icon.classList.replace('fa-copy', 'fa-check');
+      setTimeout(() => {
+        //icon.classList.replace('fa-check', 'fa-copy');
+      }, 1200);
+    }
+  }).catch(err => {
+    console.error('Failed to copy text:', err);
+  });
+});
 
 </script>

@@ -2,8 +2,6 @@
 
 $rowUser = $objDBCD14->queryUniqueObject("SELECT Phone,City,State,Zip,Address,NewSystemEmailSecurity,CustomerId, Comments, FirstName, LastName, UserName, UserPassword, PricePlanId, DisableUser, MerchantAccount,LoginAttempts,CanLoginFrmOtherCntry,GoogleAuth,GAuthSecret,AllowYubikey,YubiKeyClientId,YubiKeyHash FROM tbl_gf_customers WHERE IsOtpVerified = 1 AND UserName = '$userName'");
 
-
-
 if($_SERVER['HTTP_HOST'] != 'localhost')
 {
 	// In the below file secret key is used hard coded because of version its not being passed in reaptchalib.php file.
@@ -22,22 +20,26 @@ if($_SERVER['HTTP_HOST'] != 'localhost')
 	else{
 		$errorMsg = 'Invalid Value for Captcha';
 			
-		header('Location:'.$BASE_URL.'shop-login.php?errorMsg='.$errorMsg);
+		if($rtlCheckout == 1){
+			header('Location:'.$BASE_URL.'retail-checkout-password.php?redirect=storeUrl&storeId='.$storeId.'&errorMsg='.$errorMsg);
+		}
+		else{
+			header('Location:'.$BASE_URL.'shop-login.php?errorMsg='.$errorMsg);
+		}
 		exit;
-		
 	}
 }
+
 if(!ipBlocked($objDBCD14))	//CHECK IF IP IS BLOCKED OR NOT
 {
 	$rowSettings = $objDBCD14->queryUniqueObject('SELECT LoginAttempts,MobSuccesfulLogin,WaSuccesfulLogin,MobFailureLogin,WaFailureLogin,MobBlockAccount,WaBlockAccount FROM tbl_gf_email_settings WHERE Id = 1');
 	$LOGIN_ATTEMPTS = $rowSettings->LoginAttempts;
-			
+	
 	if (isset($rowUser->DisableUser) && $rowUser->DisableUser == '0')
 	{
 		$currDtTm = setDtTmWRTYourCountry($objDBCD14);
 		if (isset($rowUser->CustomerId) && $rowUser->CustomerId != '')
 		{
-			
 			if(theString_Decrypt($rowUser->UserPassword) == $pwd)
 			{
 				if($rowUser->LoginAttempts <= $LOGIN_ATTEMPTS)

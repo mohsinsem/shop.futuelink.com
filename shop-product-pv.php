@@ -58,7 +58,27 @@ else if($FUTUELINK_OTHER_API == '1')
 	$uEmailCustomer = $uEmail_ENC;
 }
 
- 
+
+
+// Fetch all fraud formats from DB
+$fraudWords = [];
+$result = $objDBCD14->query("SELECT Email FROM tbl_gf_fraud_emails_formats");
+while ($row = $objDBCD14->fetchNextObject($result)) {
+	$fraudWords[] = strtolower($row->Email);
+}
+
+// Check if any fraud word exists in email
+$isFraud = false;
+foreach ($fraudWords as $word) {
+	if (strpos(strtolower($uEmailCustomer), $word) !== false) {
+		$isFraud = true;
+	}
+}
+
+if($isFraud == true){
+	exit;
+}
+
 // Maintain logs
 if($invId){
 	$detailsLogs = 'User has been landed to the futue website.';
@@ -71,6 +91,7 @@ if($credits < 1){
 	$credits_ENC = $amount_ENC;
 }
 
+checkUserRequests($objDBCD14, $uNameCustomer);
 
 /*
 $credits = 0.01;
@@ -149,6 +170,29 @@ else
 	die("Invalid User!");
 }
 
+
+function checkUserRequests($objDBCD14, $username)
+{
+	$rowSettings = $objDBCD14->queryUniqueObject('SELECT OtherWebAttempt, OtherWebAttemptTime FROM tbl_gf_email_settings WHERE Id = 1');
+
+	$dbAttempts 	= $rowSettings->OtherWebAttempt ?? 3;
+	$dbAttemptTime  = $rowSettings->OtherWebAttemptTime ?? 10;
+
+    // Get timestamp for 10 minutes ago
+    $timeLimit = date("Y-m-d H:i:s", strtotime("-".$dbAttemptTime." minutes"));
+
+    // Count user requests in last 10 minutes
+    $stmt = $objDBCD14->queryUniqueObject("SELECT COUNT(*) as 'requestCount' FROM other_web_requests_log WHERE username = '$username' AND created_at >= '$timeLimit'");
+   
+    if (isset($stmt->requestCount) && ($stmt->requestCount >= $dbAttempts)) {
+        echo 'You have reached the maximum request limit.';
+		exit;
+    }
+
+    // Insert new request log
+    $objDBCD14->execute("INSERT INTO other_web_requests_log (username) VALUES ('$username')");
+	
+}
 include "template$THEME/shop-product-pv.php";
 include 'footer.php';
 ?>

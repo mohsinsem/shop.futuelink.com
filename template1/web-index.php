@@ -239,7 +239,12 @@
 					<div class="tab-pane active" id="tabs-1" role="tabpanel">
 						<div class="px-0 py-2 b-t px-m-0">
 		               <input type="text" class="form-control mt-3 mb-3" name="txtStoreProdSearch" value="<? echo isset($_POST['txtStoreProdSearch']) ? $_POST['txtStoreProdSearch'] : ''; ?>" id="txtStoreProdSearch" placeholder="Search By Service Name...">
+
 							   <input type="hidden" class="form-control mt-3 mb-3" name="txtCustomerId" value="<? echo $customerId; ?>" id="txtCustomerId" placeholder="">
+
+							   <input type="hidden" class="form-control mt-3 mb-3" name="txtCatId" value="<? echo isset($_REQUEST['ct_id']) ? $_REQUEST['ct_id'] : ''; ?>" id="txtCatId" placeholder="">
+
+							   <input type="hidden" class="form-control mt-3 mb-3" name="txtBrandId" value="<? echo isset($_REQUEST['b_id']) ? $_REQUEST['b_id'] : ''; ?>" id="txtBrandId" placeholder="">
 							   			   
 							 <div class="storeProducts">  
 				              <?
@@ -251,6 +256,12 @@
 								if($countStoreTotalServices > 0 && $isDisableMerchantStore == 0){
 								while($row = $objDBCD14->fetchNextObject($rsDataStoreServices))
 								{ 
+									$hideAddToCart = false;
+
+									if(isset($_SESSION['GSM_FUS_ECustomerId']) && ($row->CustId == $_SESSION['GSM_FUS_ECustomerId'])){
+										$hideAddToCart = true;
+									}
+									
 									$amountCnvtAED = roundMe_2Digits($row->Price * $rwCurr->ConversionRate);
 									$amountCnvtPk = roundMe_2Digits($row->Price * $rwCurrPk->ConversionRate);
 									

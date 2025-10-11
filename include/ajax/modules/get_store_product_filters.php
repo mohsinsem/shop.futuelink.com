@@ -18,10 +18,28 @@ require_once $HTML_PURIFIER_TYPE == '0' ? '../../php/htmlpurifier/library/HTMLPu
 	$type = isset($_POST['type']) ? $_POST['type'] : '';
 	$text = isset($_POST['text']) ? $_POST['text'] : '';
 	$customerId = isset($_POST['customerId']) ? $_POST['customerId'] : '';
+	$ctId = isset($_POST['ctId']) ? $_POST['ctId'] : '';
+	$brId = isset($_POST['brId']) ? $_POST['brId'] : '';
 	
 	$searchConcat = '';
 	if($text != ''){
 		$searchConcat = ' AND A.ServiceTitle LIKE "%'.$text.'%"';
+	}
+
+	if(isset($ctId)){
+			
+		$catID = str_replace('|','&',$ctId);
+		
+		$rowCat = $objDBCD14->queryUniqueObject("SELECT * FROM tbl_gf_category WHERE Category = '".str_replace('-',' ',$catID)."' ");
+		if(isset($rowCat->CategoryId)){
+			$searchConcat .= ' AND B.CategoryId = ' . str_replace('-',' ',$rowCat->CategoryId);
+		}	
+	}
+	if(isset($brId)){
+		$rowBrand = $objDBCD14->queryUniqueObject("SELECT * FROM tbl_gf_category_brands WHERE BrandName = '".str_replace('-',' ',$brId)."' ");
+		if(isset($rowBrand->BrandId)){
+			$searchConcat .= ' AND B.BrandId = ' . str_replace('-',' ',$rowBrand->BrandId);
+		}
 	}
 	
 	$showLimit = 10;
@@ -40,7 +58,7 @@ require_once $HTML_PURIFIER_TYPE == '0' ? '../../php/htmlpurifier/library/HTMLPu
 		  $limit = 10;
 		}
 		
-		$rsDataStoreServices = $objDBCD14->query("SELECT S.Id as 'ServiceStatusId' , S.ServiceStatus, A.* FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S WHERE A.Id = B.StoreServiceId AND A.Status = S.Id AND A.CustId = '$customerId' $searchConcat AND A.IsDisabled = 0 AND A.Status = 2 AND A.Price > 0 GROUP BY A.Id Order BY A.Id DESC LIMIT ".$start.",".$limit);
+		$rsDataStoreServices = $objDBCD14->query("SELECT (SELECT count(*) FROM `tbl_gf_custom_store_fields` as PF WHERE `PF`.`StoreServiceId` = A.Id) AS `FieldsCount`, S.Id as 'ServiceStatusId' , S.ServiceStatus, A.* FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S WHERE A.Id = B.StoreServiceId AND A.Status = S.Id AND A.CustId = '$customerId' $searchConcat AND A.IsDisabled = 0 AND A.Status = 2 AND A.Price > 0 GROUP BY A.Id Order BY A.Id DESC LIMIT ".$start.",".$limit);
 		$countStoreServices = $objDBCD14->numRows($rsDataStoreServices);
 		
 	}

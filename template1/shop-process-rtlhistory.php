@@ -36,6 +36,8 @@
 	.product__info {
 		flex: 1;
 		word-wrap: break-word;
+		width: 200px;
+		text-align: left;
 	}
 	.long-list * {
 		box-sizing: border-box;
@@ -389,7 +391,7 @@
 											<th style=" text-align: center; ">Service Name</th>
 											<th>Total Orders</th>
 											<th>Status</th>
-										    <th style="text-align:center">Action</th>
+										    <th>Action</th>
 										</tr>
 										</thead>
                                         <tbody id="orders">
@@ -413,8 +415,8 @@
                                                     <? echo $i; ?>
                                                 </td>
 												
-                                                <td class="py-2 tdWidth">
-                                                    <div class="product">
+                                                <td class="py-2 tdWidth" style=" text-align: center; display: flex; ">
+                                                    <div class="product" style="margin: 0 auto;">
 														   <div class="product__image">
 															  <a class="gwt-Anchor" href="<? echo $BASE_URL;?>shop/rtladd?id=<? echo $row->ServiceId; ?>">
 																<? 

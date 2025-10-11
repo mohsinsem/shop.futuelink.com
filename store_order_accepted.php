@@ -309,12 +309,13 @@ if(isset($_REQUEST['oIds']) && $_REQUEST['oIds'] != ''){
 	$selectedIdsQuery = implode(',', array_map('intval', explode(',',$_REQUEST['oIds'])));
 	$concat.= " AND oi.Id IN  ($selectedIdsQuery)";
 }
-$qry = "SELECT so.UniqueOrderId, op.OrderPaymentId,oi.Id as OrderItemId, so.RequestedAt, ct.UserName as Email, CONCAT(op.`FirstName`, ' ', op.`LastName`) as CustName , so.Id as OrderId , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic FROM tbl_gf_store_order_items oi 
+$qry = "SELECT ap.APITitle, oi.ItemAPIId, oi.OrderIdFromServer, so.UniqueOrderId, op.OrderPaymentId,oi.Id as OrderItemId, so.RequestedAt, ct.UserName as Email, CONCAT(op.`FirstName`, ' ', op.`LastName`) as CustName , so.Id as OrderId , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic FROM tbl_gf_store_order_items oi 
 LEFT JOIN tbl_gf_store_services ss on oi.ServiceId = ss.Id 
 LEFT JOIN tbl_gf_store_orders so on so.Id = oi.OrderId 
 LEFT JOIN tbl_gf_order_payments op on op.OrderPaymentId = so.InvoiceId 
 LEFT JOIN tbl_gf_store_services_status sss on oi.Status = sss.Id 
 LEFT JOIN tbl_gf_customers ct on so.CustomerId = ct.CustomerId 
+LEFT JOIN tbl_gf_api ap on ap.APIId = oi.ItemAPIId 
 WHERE so.StoreId = '".$customerId."' {$searchConcat}  AND op.PaymentStatus = 2 AND oi.Status = 4 {$concat}";
 
 $rsDataStoreOrders = $objDBCD14->query($qry);

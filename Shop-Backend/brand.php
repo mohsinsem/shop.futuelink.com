@@ -7,7 +7,7 @@ $categoryId = isset($_REQUEST['categoryId']) ? check_input($_REQUEST['categoryId
 
 $rsCatInfo = $objDBCD14->queryUniqueObject("SELECT * FROM tbl_gf_category WHERE CategoryId = '$categoryId'");
 $category = '';
-$disable = 0;
+$disable  = $isShowHome = 0;
 $tblName = 'tbl_gf_category_brands';
 $message = '';
 $desc = '';
@@ -26,7 +26,8 @@ if (isset($_POST['txtBrand']))
 	else
 	{
 		
-		$disable = isset($_POST['disable']) ? 1 : 0;
+		$disable 	= isset($_POST['disable']) ? 1 : 0;
+		$isShowHome = isset($_POST['isShowHome']) ? 1 : 0;
 		$brandname = check_input($_REQUEST['txtBrand'], $objDBCD14->dbh);
 	
 		if($id == 0)
@@ -39,8 +40,8 @@ if (isset($_POST['txtBrand']))
 				//$col2 = ", '$fs'";
 			}
 			
-			$objDBCD14->execute("INSERT INTO $tblName (BrandName, IsDisable, CatId) 
-			VALUES ('$brandname', $disable, '$categoryId')");
+			$objDBCD14->execute("INSERT INTO $tblName (BrandName, IsDisable, CatId, IsShowHome) 
+			VALUES ('$brandname', $disable, '$categoryId', '$isShowHome')");
 			
 			$id = $objDBCD14->lastInsertedId();		
 			$message =  $BE_GNRL_11;
@@ -50,7 +51,7 @@ if (isset($_POST['txtBrand']))
 		{
 			$col = '';
 				//$col = ", SL3BF = '$fs'";
-			$query = "UPDATE $tblName SET BrandName = '$brandname',IsDisable = '$disable', CatId = '$categoryId' WHERE BrandId = $id";
+			$query = "UPDATE $tblName SET BrandName = '$brandname',IsDisable = '$disable', CatId = '$categoryId', IsShowHome = '$isShowHome' WHERE BrandId = $id";
 			$message = $BE_GNRL_11;
 		}
 		
@@ -66,7 +67,7 @@ if($id > 0)
 		$brandname = stripslashes($row->BrandName);
 		$disable = $row->IsDisable;
 		$categoryId = $row->CatId;
-		
+		$isShowHome = $row->IsShowHome;
 	}
 }
 
@@ -112,6 +113,16 @@ include 'bckdmenu.php'; ?>
                                     </div>
                                     
                                     <div class="form-group">
+                                        <label class="col-md-3 control-label">Show Home:</label>
+                                        <div class="col-md-4">
+                                            <div class="make-switch switch-small" data-on-label="YES" data-off-label="NO">
+                                                <input type="checkbox" name="isShowHome" id="isShowHome" <?php echo $isShowHome == 1 ? 'checked' : '';?> class="toggle"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+									
+                                    <div class="form-group">
                                         <label class="col-md-3 control-label"><? echo $BE_GNRL_1; ?>:</label>
                                         <div class="col-md-4">
                                             <div class="make-switch switch-small" data-on-label="YES" data-off-label="NO">
@@ -119,6 +130,7 @@ include 'bckdmenu.php'; ?>
                                             </div>
                                         </div>
                                     </div>
+									
                                 </div>
                                 <div class="form-actions fluid">
                                     <div class="col-md-offset-3 col-md-9">

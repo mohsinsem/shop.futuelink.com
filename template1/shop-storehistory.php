@@ -477,17 +477,32 @@
 									<input  autocomplete="off" class="form-control form-control-inline input-largest" type="text" name="txtOrderIdAndNumber"  value="<? echo $orderIdAndUniqueNo; ?>" />
 								</div>
 							</div>
-							<div class="col-md-4">
+							<div class="col-md-2">
 								<div class="input-group search-area search-area-custom ml-auto w-100" style=" margin-top: 15px; ">
 									<select class="form-control status" name="status">
-										<option value="">All</option>
+										<option value="">All Status</option>
 									
 										<? FillCombo($orderStatusId, 'SELECT OrderStatusId AS Id, OrderStatus AS Value FROM tbl_gf_order_status ORDER BY OrderStatus', $objDBCD14); ?>
 										
 									</select>
 								</div>
 							</div>	
-							
+
+							<? if(isset($rowApi->APIExists) && $rowApi->APIExists > 0){ 
+								$queryApi = "SELECT APIId AS Id, APITitle AS Value FROM tbl_gf_api WHERE CustomerId = " . $customerId;
+								?>
+							<div class="col-md-2">
+								<div class="input-group search-area search-area-custom ml-auto w-100" style=" margin-top: 15px; ">
+									<select class="form-control" name="api_id">
+										<option value="">API</option>
+									
+										<? FillCombo($apiId, $queryApi, $objDBCD14); ?>
+										
+									</select>
+								</div>
+							</div>	
+							<? } ?>
+
 							<div class="col-md-2 text-md-center text-right mb-3">
 								<button type="submit" class="btn btn-primary" style="/* margin-top: 35px; */position: absolute;/* top: -49%; */margin-top: -23%;     margin-left: -40px;">Search</button>
 								<input type="hidden" name="userId" id="userId" value="" />
@@ -545,6 +560,20 @@
 												
                                                 <td class="">
 												   <span data-toggle="tooltip" title="Order Details" class="label label-primary showStoreOrderDetailsMerchantPanel" style=" background: #7e7e7e33; color: #000; " data-id="<? echo $row->OrderId; ?>">#<? echo $row->UniqueOrderId; ?> / #<? echo $row->OrderPaymentId; ?></span>
+
+												   
+													<? if($row->APITitle != ''){ ?>
+														<!-- <span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600; margin-top: 20px; line-height: 8px;" class="product-instock product-instock--yes">
+														Api: 	
+														<? echo $row->APITitle; ?></span> -->
+													<? } ?>
+
+													<? if($row->OrderIdFromServer != ''){ ?>
+														<!-- <span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600; margin-top: 1px;" class="product-instock product-instock--yes">
+														Order#: 	
+														<? echo $row->OrderIdFromServer; ?></span> -->
+													<? } ?>
+													
                                                 </td>
 												
                                                 <td class="">

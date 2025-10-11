@@ -34,10 +34,10 @@ if(isset($_SESSION['qryPayments']) && $_SESSION['qryPayments'] != '')
 		$str .= $row->OrderPaymentId . ",";
 		$str .= $row->Email . ",";
 		$str .= $row->Name . ",";
-		$str .= $row->Currency.' '.$myCredits . ",";
-		$str .= $row->Currency.' '.$invoiceAmount . ",";
-		$str .= $row->Currency.' '.$row->Fee . ",";
-		$str .= $row->Currency.' '.$row->Vat . ",";
+		$str .= $myCredits . ",";
+		$str .= $invoiceAmount . ",";
+		$str .= $row->Fee . ",";
+		$str .= $row->Vat . ",";
 		$str .= $row->PaymentMethod == '' ? '-' : $row->PaymentMethod . ",";
 		$str .= $row->PaymentStatus . ",";
 		$str .= $row->TransactionId . ",";

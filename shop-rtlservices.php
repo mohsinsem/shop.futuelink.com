@@ -123,7 +123,7 @@ if(isset($_REQUEST['service_title']))
 }
 
 	  
-$rsDataStoreServices = $objDBCD14->query("SELECT S.Id as 'ServiceStatusId' , S.ServiceStatus, A.* FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S WHERE A.Id = B.StoreServiceId AND A.Status = S.Id AND A.CustId = '$customerId' $searchConcat GROUP BY A.Id $searchOrdering ");
+$rsDataStoreServices = $objDBCD14->query("SELECT P.APITitle, S.Id AS ServiceStatusId, S.ServiceStatus, A.* FROM tbl_gf_store_services A INNER JOIN tbl_gf_store_services_cat B ON A.Id = B.StoreServiceId INNER JOIN tbl_gf_store_services_status S ON A.Status = S.Id LEFT JOIN tbl_gf_api P ON A.APIId = P.APIId WHERE A.CustId = '$customerId' $searchConcat GROUP BY A.Id $searchOrdering ");
 $countStoreServices = $objDBCD14->numRows($rsDataStoreServices);
 
 $rsCustomer = $objDBCD14->queryUniqueObject("SELECT StoreNoOfProductsCanAdd,StoreConcatLink,IsDisableMerchantStore,MerchantAccount,AllowPublishServToHome FROM tbl_gf_customers WHERE CustomerId = '$customerId'");

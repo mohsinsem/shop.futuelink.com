@@ -22,7 +22,13 @@ if($_SERVER['HTTP_HOST'] != 'localhost')
 	else{
 		$errorMsg = 'Invalid Value for Captcha';
 			
-		header('Location:'.$BASE_URL.'shop-login.php?errorMsg='.$errorMsg);
+		// when process from checkout
+		if($rtlCheckout == 1){
+			header('Location:'.$BASE_URL.'retail-checkout.php?redirect=storeUrl&storeId='.$storeId.'&errorMsg='.$errorMsg);
+		}
+		else{
+			header('Location:'.$BASE_URL.'shop-login.php?errorMsg='.$errorMsg);
+		}
 		exit;
 		
 	}
@@ -31,15 +37,24 @@ if(!ipBlocked($objDBCD14))	//CHECK IF IP IS BLOCKED OR NOT
 {
 	$rowSettings = $objDBCD14->queryUniqueObject('SELECT LoginAttempts,MobSuccesfulLogin,WaSuccesfulLogin,MobFailureLogin,WaFailureLogin,MobBlockAccount,WaBlockAccount FROM tbl_gf_email_settings WHERE Id = 1');
 	$LOGIN_ATTEMPTS = $rowSettings->LoginAttempts;
-			
+	
 	if (isset($rowUser->CustomerId)){
 		if (isset($rowUser->DisableUser) && $rowUser->DisableUser == '0')
 		{
 			$currDtTm = setDtTmWRTYourCountry($objDBCD14);
 			if (isset($rowUser->CustomerId) && $rowUser->CustomerId != '')
 			{
-				$_SESSION['LoginEmail'] = $userName;
-				$urlPass = $BASE_URL."shop-login-password.php";
+				$_SESSION['LoginEmail']  = $userName;
+				$_SESSION['RtlCheckout'] = $rtlCheckout;
+				
+				// when process from checkout
+				if($rtlCheckout == 1){
+					$urlPass = $BASE_URL."retail-checkout-password.php?prc=1";
+				}
+				else{
+					$urlPass = $BASE_URL."shop-login-password.php";
+				}
+
 				echo "<script>window.location = '".$urlPass."'</script>";
 				exit;
 				

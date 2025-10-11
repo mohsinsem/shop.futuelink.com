@@ -96,7 +96,7 @@ if(isset($_REQUEST))
 	}
 	if($email != '')
 	{
-		$strWhere .= " AND A.Email LIKE '%".$email."%'";
+		$strWhere .= " AND CT.UserName LIKE '%".$email."%'";
 		$txtlqry .= "&txtEmail=$email";
 	}
 	if($paymentId != '')
@@ -168,11 +168,58 @@ if(isset($_REQUEST))
 // 			WHERE A.PaymentStatus = D.PaymentStatusId 
 // 			$strWhere ORDER BY OrderPaymentId DESC";
 
-$qry = "SELECT  DISTINCT(OrderPaymentId) , A.OrderNoCustom, A.OwnerFeeComm,UnlockInvoiceId,OrderNoAtMerchant, PayFromLink, IsStore, A.IsWithDraw,  IsPckgPurchase,A.ProductName, A.UnlockUserName, A.UnlockUserEmail, A.PaymentMethod as 'PaymentMethodId', A.ShippingAddress, A.ShippingCountry, A.ShippingCity, A.ShippingState, A.ShippingIp, A.ShippingFName, A.ShippingEmail, A.ShippingState,  A.ShippingCity,  A.ShippingZip,  A.ShippingCountry, OrderPaymentId, Amount, A.Email, OrderPrice, CONCAT(FirstName, ' ', LastName) AS Name, D.PaymentStatus, C.PaymentMethod, DATE(PaymentDtTm) AS PaymentDtTm,  AddInvoiceCount, 
-			Currency, IF(TransactionId IS NULL OR TransactionId = '', '-', TransactionId) AS TransactionId, IsMaxMindFraud, MaxMindId, A.ShippingAmount, A.Fee, A.Vat, A.Flat, A.RadarFee, D.PaymentStatusId, A.IsAdminCreated, ShippingAddress, A.ReviewId, IF(PayerEmail IS NULL OR PayerEmail = '', '-', PayerEmail) AS PayerEmail FROM tbl_gf_ecommerce_pstatus D, tbl_gf_order_payments A 
-			LEFT JOIN tbl_gf_payment_methods C ON (A.PaymentMethod = C.PaymentMethodId)  
-			WHERE A.PaymentStatus = D.PaymentStatusId 
-			$strWhere ORDER BY OrderPaymentId DESC";
+$qry = "SELECT  A.OrderPaymentId,
+    A.OrderNoCustom,
+    A.OwnerFeeComm,
+    A.UnlockInvoiceId,
+    A.OrderNoAtMerchant,
+    A.PayFromLink,
+    A.IsStore,
+    A.IsWithDraw,
+    A.IsPckgPurchase,
+    A.ProductName,
+    A.UnlockUserName,
+    A.UnlockUserEmail,
+    A.PaymentMethod as PaymentMethodId,
+    A.ShippingAddress,
+    A.ShippingCountry,
+    A.ShippingCity,
+    A.ShippingState,
+    A.ShippingIp,
+    A.ShippingFName,
+    A.ShippingEmail,
+    A.ShippingZip,
+    A.Email,
+    A.OrderPrice,
+    CONCAT(A.FirstName, ' ', A.LastName) AS Name,
+    D.PaymentStatus,
+    C.PaymentMethod,
+    DATE(A.PaymentDtTm) AS PaymentDtTm,
+    A.AddInvoiceCount,
+    A.Currency,
+    IF(A.TransactionId IS NULL OR A.TransactionId = '', '-', A.TransactionId) AS TransactionId,
+    A.IsMaxMindFraud,
+    A.MaxMindId,
+    A.ShippingAmount,
+    A.Fee,
+    A.Vat,
+    A.Flat,
+    A.RadarFee,
+    D.PaymentStatusId,
+    A.IsAdminCreated,
+    A.ReviewId,
+    IF(A.PayerEmail IS NULL OR A.PayerEmail = '', '-', A.PayerEmail) AS PayerEmail,
+	CT.UserName
+	FROM 
+		tbl_gf_order_payments A
+	JOIN 
+		tbl_gf_ecommerce_pstatus D ON A.PaymentStatus = D.PaymentStatusId
+	LEFT JOIN 
+		tbl_gf_payment_methods C ON A.PaymentMethod = C.PaymentMethodId 
+	LEFT JOIN 
+		tbl_gf_customers CT ON CT.CustomerId = A.CustomerId 	
+	WHERE A.PaymentStatus = D.PaymentStatusId 
+	$strWhere ORDER BY OrderPaymentId DESC";
 
 $_SESSION['qryPayments'] = $qry;
 
@@ -182,7 +229,6 @@ $_SESSION['qryPaymentsclients'] = $qryExport;
 
 $rsPayments = $objDBCD14->query($qry." LIMIT $eu, $limit");
 $count = $objDBCD14->numRows($rsPayments);
-
 
 if($count != 0)
 {
@@ -232,7 +278,7 @@ include 'bckdmenu.php'; ?>
                                     <a href="javascript:;" id="collapseId" class="expand"></a>
                                 </div>
                             </div>
-                            <div class="portlet-body form display-hide">
+                            <div class="portlet-body form">
                                 <div class="form-body">
                                     <div class="row">
                                         <div class="col-md-6">
@@ -658,7 +704,7 @@ include 'bckdmenu.php'; ?>
                         $totalSum = '';
                         if($count != 0)
                         {
-                            $row = $objDBCD14->queryUniqueObject("SELECT COUNT(OrderPaymentId) AS TotalRecs FROM tbl_gf_order_payments A  WHERE (1) $strWhere");
+                            $row = $objDBCD14->queryUniqueObject("SELECT COUNT(OrderPaymentId) AS TotalRecs FROM tbl_gf_order_payments A LEFT JOIN tbl_gf_customers CT ON CT.CustomerId = A.CustomerId WHERE (1) $strWhere");
                             $totalRows = $row->TotalRecs;
                             
                             if($totalRows > $limit)

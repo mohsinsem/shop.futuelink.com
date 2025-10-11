@@ -626,9 +626,29 @@
                     <a href="<? echo $BASE_URL;?>shop/orders"> <i class="fas fa-home"></i> <span
                             class="nav-text">Dashboard</span> </a>
                 </li>
-				<li <? if($CURRENT_PAGE=='reminders.php' ) echo 'class="mm-active"' ;?>>
-                    <a href="<? echo $BASE_URL;?>reminders.php"> <i class="fas fa-calendar"></i> <span class="nav-text">WhatsApp/ Mobile Text</span> </a>
+
+                <?php 
+                if(isset ($_SESSION['GSM_FUS_ECustomerId']) && $_SESSION['GSM_FUS_ECustomerId'] != '' && $isMerchant == 1 && $isDisableMerchantStore == 0){ ?>
+				<li>
+                    <a href="#homeSubmenuRtlServices" data-toggle="collapse" data-target="#homeSubmenuRtlServices" aria-expanded="<? if($CURRENT_PAGE=='shop-rtlservices.php' || $CURRENT_PAGE=='shop-rtladd.php' || $CURRENT_PAGE=='shop-rtlhistory.php' || $CURRENT_PAGE=='shop-accepted-rtlhistory.php' || $CURRENT_PAGE=='shop-process-rtlhistory.php' || $CURRENT_PAGE=='store_order_process.php') echo 'true' ;?>"
+                        class="dropdown-toggle"> <i class="fas fa-wallet"></i> <span class="nav-text">Store Services</span>
+                    </a>
+					
+				<ul class="collapse list-unstyled <? if($CURRENT_PAGE=='shop-rtlservices.php' || $CURRENT_PAGE=='shop-rtladd.php' || $CURRENT_PAGE=='shop-rtlhistory.php' || $CURRENT_PAGE=='shop-accepted-rtlhistory.php' || $CURRENT_PAGE=='shop-process-rtlhistory.php' || $CURRENT_PAGE=='store_order_process.php'  || $CURRENT_PAGE=='store_order_accepted.php'  || $CURRENT_PAGE=='shop-storehistory.php' || $CURRENT_PAGE=='shop-category.php' || $CURRENT_PAGE=='shop-addcategory.php') echo 'show' ;?>" id="homeSubmenuRtlServices">
+						
+                        <li <? if($CURRENT_PAGE=='shop-rtlservices.php' || $CURRENT_PAGE=='shop-rtladd.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-rtlservices.php">Store Services</a></li>
+                       
+                        <li <? if($CURRENT_PAGE=='shop-rtlhistory.php' || $CURRENT_PAGE=='store_order_process.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-rtlhistory.php">Store Orders</a></li>
+						
+                        <li <? if($CURRENT_PAGE=='shop-storehistory.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-storehistory.php">Store Orders History</a></li>
+						
+                        <li <? if($CURRENT_PAGE=='shop-storeshippings.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-storeshippings.php">Store Shipping Methods</a></li>
+                      
+                    </ul>
                 </li>
+
+				<? } ?>
+                
 
                 <li>
                     <a href="#homeSubmenu" data-toggle="collapse" data-target="#homeSubmenu" aria-expanded="<? if($CURRENT_PAGE=='buycredits.php' || $CURRENT_PAGE=='transfercredits.php'  || $CURRENT_PAGE=='shop-invoices.php'  || $CURRENT_PAGE=='shop-statement.php' || $CURRENT_PAGE=='shop-history.php' || $CURRENT_PAGE=='order_details.php' || $CURRENT_PAGE=='shop-withdrawal.php'  || $CURRENT_PAGE=='withdraw.php' || $CURRENT_PAGE=='shop-packages.php' || $CURRENT_PAGE=='package.php'  || $CURRENT_PAGE=='shop-storeorders.php' ) echo 'true' ;?>"
@@ -684,29 +704,16 @@
 						<a href="<? echo $BASE_URL;?>shop/sale"> <i style=" font-weight: 700; "
 								class="flaticon-381-link"></i> <span class="nav-text">Sale Report</span> </a>
 					</li>
+
+                        
+                    <li <? if($CURRENT_PAGE=='reminders.php' ) echo 'class="mm-active"' ;?>>
+                        <a href="<? echo $BASE_URL;?>reminders.php"> <i class="fas fa-calendar"></i> <span class="nav-text">WhatsApp/ Mobile Text</span> </a>
+                    </li>
 				<? } 
 				
-				if(isset ($_SESSION['GSM_FUS_ECustomerId']) && $_SESSION['GSM_FUS_ECustomerId'] != '' && $isMerchant == 1 && $isDisableMerchantStore == 0){ ?>
-				<li>
-                    <a href="#homeSubmenuRtlServices" data-toggle="collapse" data-target="#homeSubmenuRtlServices" aria-expanded="<? if($CURRENT_PAGE=='shop-rtlservices.php' || $CURRENT_PAGE=='shop-rtladd.php' || $CURRENT_PAGE=='shop-rtlhistory.php' || $CURRENT_PAGE=='shop-accepted-rtlhistory.php' || $CURRENT_PAGE=='shop-process-rtlhistory.php' || $CURRENT_PAGE=='store_order_process.php') echo 'true' ;?>"
-                        class="dropdown-toggle"> <i class="fas fa-wallet"></i> <span class="nav-text">Store Services</span>
-                    </a>
-					
-				<ul class="collapse list-unstyled <? if($CURRENT_PAGE=='shop-rtlservices.php' || $CURRENT_PAGE=='shop-rtladd.php' || $CURRENT_PAGE=='shop-rtlhistory.php' || $CURRENT_PAGE=='shop-accepted-rtlhistory.php' || $CURRENT_PAGE=='shop-process-rtlhistory.php' || $CURRENT_PAGE=='store_order_process.php'  || $CURRENT_PAGE=='store_order_accepted.php'  || $CURRENT_PAGE=='shop-storehistory.php' || $CURRENT_PAGE=='shop-category.php' || $CURRENT_PAGE=='shop-addcategory.php') echo 'show' ;?>" id="homeSubmenuRtlServices">
-						
-                        <li <? if($CURRENT_PAGE=='shop-rtlservices.php' || $CURRENT_PAGE=='shop-rtladd.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-rtlservices.php">Store Services</a></li>
-                       
-                        <li <? if($CURRENT_PAGE=='shop-rtlhistory.php' || $CURRENT_PAGE=='store_order_process.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-rtlhistory.php">Store Orders</a></li>
-						
-                        <li <? if($CURRENT_PAGE=='shop-storehistory.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-storehistory.php">Store Orders History</a></li>
-						
-                        <li <? if($CURRENT_PAGE=='shop-storeshippings.php' ) echo 'class="mm-active"' ;?> ><a href="<? echo $BASE_URL;?>shop-storeshippings.php">Store Shipping Methods</a></li>
-                      
-                       
-                    </ul>
-                </li>
+				?>
 
-				<? } ?>
+                
 				
                 <li <? if($CURRENT_PAGE=='store-publish-pckg.php' ) echo 'class="mm-active"' ;?>>
                     <a href="<? echo $BASE_URL;?>store-publish-pckg.php"> <i style=" font-weight: 700; "

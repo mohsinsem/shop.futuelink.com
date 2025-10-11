@@ -211,6 +211,9 @@ if (isset($row->Company) && $row->Company != '')
 	$telegramPriceSale = $row->MerchantTelegramSale;
 
 	$otpType = $row->OtpType;
+
+	$otherWebAttempt 		= $row->OtherWebAttempt;
+	$otherWebAttemptTime 	= $row->OtherWebAttemptTime;
 	
 	$arr = explode('|', $row->TimeDifference);
 	if(is_array($arr))

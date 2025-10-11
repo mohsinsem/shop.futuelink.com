@@ -2570,8 +2570,8 @@ p.product_desc {
     -moz-transform: rotate(-45deg);
     transform: rotate(-45deg);
     position: absolute;
-    top: 16px;
-    left: -13px;
+    top: 23px;
+    left: 5px;
     font-size: 11px;
     text-align: center;
     color: #fff;
@@ -2606,19 +2606,21 @@ p.product_desc {
     box-shadow: 0px 5px 10px #212121;
 }
 .main_btn_m {
-  display: block;
-  text-decoration: none;
-  background: #103178;
-  color: #eeeeee;
-  text-transform: uppercase;
-  font-weight: bold;
-  font-size: 15px;
-  text-align: center;
-  padding: 4px 40px;
-  font-family: Arial, Helvetica, sans-serif;
-  transition: .7s;
-  letter-spacing: 1px;
-  margin-top: 20px
+    display: block;
+    text-decoration: none;
+    color: #ffffff;
+    background-color: #1d4293;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 15px;
+    text-align: center;
+    padding: 4px 40px;
+    font-family: Arial, Helvetica, sans-serif;
+    transition: .7s;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    /* box-shadow: 0 2px 6px #4267b2 !important; */
+    border: 1px solid #4267b2;
 }
 .main_btn_m span {
   float: left;

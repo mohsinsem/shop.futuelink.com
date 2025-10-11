@@ -70,7 +70,8 @@ $ARR_PRODS_FTRD = array();
 $ARR_NEWS = array();
 $sliderNews = 0;		
 
-$rsProdsCount = $objDBCD14->query("SELECT S.Id as 'ServiceStatusId' , S.ServiceStatus, A.*,CONCAT(C.FirstName,' ',C.LastName) as CustomerName FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S, tbl_gf_customers C  WHERE A.Id = B.StoreServiceId AND C.CustomerId = A.CustId AND A.Status = S.Id AND IsDisabled = 0 AND Status = 2 AND IsShowMAinSiteHome = 1 AND DisableFromHomeAfterDays > 0  $strWhere GROUP BY A.Id ORDER BY A.SortOrder ASC");
+$rsProdsCount = $objDBCD14->query("SELECT S.Id as 'ServiceStatusId' , S.ServiceStatus, A.*,CONCAT(C.FirstName,' ',C.LastName) as CustomerName FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S, tbl_gf_customers C
+  WHERE A.Id = B.StoreServiceId AND C.CustomerId = A.CustId AND A.Status = S.Id AND IsDisabled = 0 AND Status = 2 AND IsShowMAinSiteHome = 1 AND DisableFromHomeAfterDays > 0  $strWhere GROUP BY A.Id ORDER BY A.SortOrder ASC");
 $number_of_result = $objDBCD14->numRows($rsProdsCount);
 
 if (!isset ($_GET['page']) ) {  
@@ -91,12 +92,17 @@ $TODAY_DT_TM = setDtTmWRTYourCountry($objDBCD14);
 $rowSettings = $objDBCD14->queryUniqueObject('SELECT StoreDefaultImage FROM tbl_gf_email_settings WHERE Id = 1');
 $defaultImg = $rowSettings->StoreDefaultImage;
 
-$rsProds = $objDBCD14->query("SELECT StoreConcatLink,Slug, S.Id as 'ServiceStatusId' , S.ServiceStatus, A.*,CONCAT(C.FirstName,' ',C.LastName) as CustomerName FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S, tbl_gf_customers C  WHERE A.Id = B.StoreServiceId AND C.CustomerId = A.CustId AND A.Status = S.Id AND IsDisabled = 0 AND Status = 2 AND IsShowMAinSiteHome = 1 AND DisableFromHomeAfterDays > 0 $strWhere GROUP BY A.Id ORDER BY RAND() DESC LIMIT 30");
+$rsProds = $objDBCD14->query("SELECT BD.BrandId, BD.BrandName, BD.OrderBy, CT.OrderBy, CT.Category, StoreConcatLink,Slug, S.Id as 'ServiceStatusId' , S.ServiceStatus, A.*,CONCAT(C.FirstName,' ',C.LastName) as CustomerName 
+FROM tbl_gf_store_services A, tbl_gf_store_services_cat B , tbl_gf_store_services_status S, tbl_gf_customers C, tbl_gf_category as CT, tbl_gf_category_brands as BD
+WHERE A.Id = B.StoreServiceId AND CT.CategoryId = B.CategoryId AND BD.BrandId = B.BrandId AND C.CustomerId = A.CustId AND A.Status = S.Id AND IsDisabled = 0 AND Status = 2 AND (A.CustId = 2501 OR (DisableFromHomeAfterDays > 0 AND IsShowMAinSiteHome = 1)) $strWhere GROUP BY A.Id ORDER BY CT.OrderBy, BD.OrderBy ASC");
 
 $isPromotion = 0;
 $titleProducts = 'All Products';
-while($row = $objDBCD14->fetchNextObject($rsProds))
-{
+
+$productsByCategory = [];
+
+while ($row = $objDBCD14->fetchNextObject($rsProds)) {
+
 	$idService = $row->Id;
 	$rsAvg = $objDBCD14->queryUniqueObject("SELECT AVG(Rate) as 'Average' FROM tbl_gf_customer_reviews cr 
 	LEFT JOIN tbl_gf_store_orders so on cr.OrderId = so.Id 
@@ -111,20 +117,78 @@ while($row = $objDBCD14->fetchNextObject($rsProds))
 		$prodImg = $BASE_URL.$UPLOAD_FOLDER.$THEME.'/'.$row->Pic;	
 	}
 	$productPrice = roundMe($row->Price);
-	
-	$ARR_PRODS_FTRD[$row->Id]['ID'] = $row->Id;
-	$ARR_PRODS_FTRD[$row->Id]['Name'] = stripslashes($row->ServiceTitle);
-	$ARR_PRODS_FTRD[$row->Id]['Price'] = roundMe($row->Price);
-	$ARR_PRODS_FTRD[$row->Id]['Image'] = $prodImg;
-	$ARR_PRODS_FTRD[$row->Id]['MinQty'] = $row->MinQty;
-	$ARR_PRODS_FTRD[$row->Id]['MaxQty'] = $row->MaxQty;
-	$ARR_PRODS_FTRD[$row->Id]['CustomerName'] = $row->CustomerName;
-	$ARR_PRODS_FTRD[$row->Id]['StoreId'] = $row->CustId;
-	$ARR_PRODS_FTRD[$row->Id]['IsNew'] = '';
-	$ARR_PRODS_FTRD[$row->Id]['Rate'] = $average;
-	$ARR_PRODS_FTRD[$row->Id]['StoreConcatLink'] = $row->StoreConcatLink;
-	$ARR_PRODS_FTRD[$row->Id]['Slug'] = $row->Slug;
+
+    // Assuming category name is in $row->Category (adjust if it's CategoryName or similar)
+    $categoryName = ($row->BrandId . '|' . $row->BrandName) ?? 'Uncategorized';
+
+    // Initialize category if not exists
+    if (!isset($productsByCategory[$categoryName])) {
+        $productsByCategory[$categoryName] = [];
+    }
+
+    // Build product array
+    $product = [
+        'ID'             => $row->Id,
+        'Name'           => stripslashes($row->ServiceTitle),
+        'Price'          => roundMe($row->Price),
+        'Image'          => $prodImg,
+        'MinQty'         => $row->MinQty,
+        'MaxQty'         => $row->MaxQty,
+        'CustomerName'   => $row->CustomerName,
+        'StoreId'        => $row->CustId,
+        'IsNew'          => '',
+        'Rate'           => $average,
+        'StoreConcatLink'=> $row->StoreConcatLink,
+        'Slug'           => $row->Slug,
+        'BrandId'        => $row->BrandId
+    ];
+
+    // Save in flat array (if you still need it)
+    $ARR_PRODS_FTRD[$row->Id] = $product;
+
+    // Add into grouped category array
+    $productsByCategory[$categoryName][] = $product;
+
+	// 🔹 Sort categories by number of products (largest first)
+	// uasort($productsByCategory, function($a, $b) {
+	// 	return count($b) - count($a);
+	// });
 }
+
+// echo "<pre>";
+// print_r($productsByCategory);
+// exit;
+
+// while($row = $objDBCD14->fetchNextObject($rsProds))
+// {
+// 	$idService = $row->Id;
+// 	$rsAvg = $objDBCD14->queryUniqueObject("SELECT AVG(Rate) as 'Average' FROM tbl_gf_customer_reviews cr 
+// 	LEFT JOIN tbl_gf_store_orders so on cr.OrderId = so.Id 
+// 	LEFT JOIN tbl_gf_order_payments op on op.OrderPaymentId = cr.InvoiceId 
+// 	LEFT JOIN tbl_gf_store_order_items oi on oi.OrderId = so.Id 
+// 	WHERE Type = 2 AND oi.ServiceId = '$idService'");
+	
+// 	$average = ($rsAvg->Average ? $rsAvg->Average : '0');
+	
+// 	$prodImg = $BASE_URL.$UPLOAD_FOLDER.$THEME.'/'.$defaultImg;
+// 	if(str_replace(' ','',$row->Pic)){
+// 		$prodImg = $BASE_URL.$UPLOAD_FOLDER.$THEME.'/'.$row->Pic;	
+// 	}
+// 	$productPrice = roundMe($row->Price);
+	
+// 	$ARR_PRODS_FTRD[$row->Id]['ID'] = $row->Id;
+// 	$ARR_PRODS_FTRD[$row->Id]['Name'] = stripslashes($row->ServiceTitle);
+// 	$ARR_PRODS_FTRD[$row->Id]['Price'] = roundMe($row->Price);
+// 	$ARR_PRODS_FTRD[$row->Id]['Image'] = $prodImg;
+// 	$ARR_PRODS_FTRD[$row->Id]['MinQty'] = $row->MinQty;
+// 	$ARR_PRODS_FTRD[$row->Id]['MaxQty'] = $row->MaxQty;
+// 	$ARR_PRODS_FTRD[$row->Id]['CustomerName'] = $row->CustomerName;
+// 	$ARR_PRODS_FTRD[$row->Id]['StoreId'] = $row->CustId;
+// 	$ARR_PRODS_FTRD[$row->Id]['IsNew'] = '';
+// 	$ARR_PRODS_FTRD[$row->Id]['Rate'] = $average;
+// 	$ARR_PRODS_FTRD[$row->Id]['StoreConcatLink'] = $row->StoreConcatLink;
+// 	$ARR_PRODS_FTRD[$row->Id]['Slug'] = $row->Slug;
+// }
 
 include "template$THEME/shop-products.php";
 include 'footer.php';

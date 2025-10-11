@@ -601,6 +601,21 @@ $(document).on('click', '.addToCartBtnStore', function() {
         },
         success: function(result) {
 			
+			if(result.status === false){
+				$('body').removeClass('bodyOpacity');
+				$('.ring').addClass('d-none');
+					
+				swal({
+				  buttons: false,
+				  title:'Error',
+				  html: result.error_message,
+				  timer: 5000,
+				  closeOnConfirm: false
+				});
+
+			}
+			else{
+
 			setTimeout(function(){ 
 				$('body').removeClass('bodyOpacity');
 				$('.ring').addClass('d-none');
@@ -641,7 +656,8 @@ $(document).on('click', '.addToCartBtnStore', function() {
 				
 				showPopUp();
 			}, 1000);
-			
+
+			}
         }
     });
 });

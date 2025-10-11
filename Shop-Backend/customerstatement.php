@@ -26,10 +26,43 @@ if($code != ''){
 	$strWhere .= " And (UniqueCode LIKE '%$code%')";
 	$txtlqry .= "&txtCode=$code";
 }
-if($invNo != ''){
-	$strWhere .= " And Description LIKE '%$invNo%'";
-	$txtlqry .= "&invNo=$invNo";
+// if($invNo != ''){
+// 	$strWhere .= " And (Description LIKE '%$invNo%' OR Comments LIKE '%$invNo%')";
+// 	$txtlqry .= "&invNo=$invNo";
+// }
+
+if ($invNo != '') {
+    // Step 1: Split input by newlines, commas, or spaces
+    $parts = preg_split("/[\r\n,]+/", trim($invNo));
+
+    $ids = [];
+    foreach ($parts as $part) {
+        // Extract only numbers (invoice IDs)
+        if (preg_match('/\d+/', $part, $matches)) {
+
+            $ids[] = $matches[0];
+        }
+    }
+
+    // Step 2: Remove duplicates
+    $ids = array_unique($ids);
+
+    // Step 3: Make comma-separated list
+    $idList = implode(",", $ids);
+
+    if (!empty($idList)) {
+        $strWhere .= " AND (";
+        $conditions = [];
+
+        foreach ($ids as $id) {
+            $conditions[] = "(Description LIKE '%$id%' OR Comments LIKE '%$id%')";
+        }
+
+        $strWhere .= implode(" OR ", $conditions) . ")";
+        $txtlqry .= "&invNo=$idList";
+    }
 }
+
 if($hisId != ''){
 	$strWhere .= " And HistoryId = '$hisId'";
 	$txtlqry .= "&txtHistory=$hisId";
@@ -68,6 +101,15 @@ $rsHistory = $objDBCD14->query("SELECT UniqueCode,Description, Comments, Credits
 $count = $objDBCD14->numRows($rsHistory);
 include 'bckdmenu.php';
 ?>
+
+<style>
+    tr.bg.bg-danger td, tr.bg.bg-danger td:hover {
+        background-color: #ff000021 !important;
+        border: 1px solid #ff8787 !important;
+    }
+</style>    
+
+
 			<div class="row">
 				<div class="col-md-10">
 					<h3 class="page-title">Customer Statement</h3>
@@ -176,56 +218,159 @@ include 'bckdmenu.php';
                                 <tr>
                                     <th><?php echo $BE_CR_2; ?></th>
                                     <th><?php echo $BE_USR_10; ?></th>
+                                    <th>Debit</th>
                                     <th nowrap><?php echo $BE_CR_1; ?></th>
                                     <th><?php echo 'Fee'; ?></th>
                                     <th><?php echo $BE_CODE_7; ?></th>
                                     <th><?php echo $BE_GNRL; ?></th>
                                     <th><?php echo 'Transaction ID'; ?></th>
+                                    <th style="width: 160px;"><?php echo 'Note'; ?></th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                <?
-								$totalMoneyOut = '';
-								$totalMoneyOutFee = '';
-                                if($count != 0)
-                                {
-                                    while($row = $objDBCD14->fetchNextObject($rsHistory))
-                                    {
-										if($type == 1){
-											$totalMoneyOut += $row->Credits;
-											$totalMoneyOutFee+=$row->Fee;
-										}	
+                                    <?php
+                                    $totalMoneyOut = 0;
+                                    $totalMoneyOutFee = 0;
+
+                                    if ($count != 0) {
+
+                                        // First: fetch all rows into an array
+                                        $rows = [];
+                                        while ($row = $objDBCD14->fetchNextObject($rsHistory)) {
+                                            $rows[] = $row;
+                                        }
+
+                                        $rowCount = count($rows);
+
+                                        for ($i = 0; $i < $rowCount; $i++) {
+                                            $row = $rows[$i];
+
+                                            // removing this - sign its causing issue.
+                                            $row->Credits = str_replace('-','',$row->Credits);
+
+                                            if ($type == 1) {
+                                                $totalMoneyOut += $row->Credits;
+                                                $totalMoneyOutFee += $row->Fee;
+                                            }
+
+                                            // check here text in description is invoice is credit or debited.
+                                            $rebatetWords = ["Rebated Funds", "Money out", "Rebate", "Rejected Store Order Invoice"];
+                                            $creditWords  = ["Add funds", "Add Store", "Money In"];  
+
+                                            $credit   = false; 
+                                            $credited = $debited = '';
+
+                                            $description = $row->Description ?? '';
+                                            $comments    = $row->Comments ?? '';
+
+                                            $searchText = $description . ' ' . $comments;
+
+                                            foreach ($creditWords as $word) {
+                                                if ($word == 'Add funds') {
+                                                    $searchText = $description;
+                                                }
+                                                if (stripos($searchText, $word) !== false) {
+                                                    $credit = true;
+                                                    break;
+                                                }
+                                            }
+
+                                            if ($credit == true) {
+                                                $credited = $row->Credits;
+                                            } else {
+                                                $debited = $row->Credits;
+                                            }
+
+                                            $row->TransactionType = $credit == true ? 1 : 2;
+                                            $trStyle = 'green';
+
+                                            $note = ' All good';
+                                            // ✅ Instead of prevRow, we now check NEXT row if exists
+                                            if ($i + 1 < $rowCount) {
+                                                $nextRow = $rows[$i + 1];
+
+                                                $currentCreditsLeft = $row->CreditsLeft;
+                                                $currentCredits     = $row->Credits;
+
+                                                $payoutCheck = false;
+                                                // check if its payout then also add fee.
+                                                if (stripos($searchText, 'Money out') !== false) {
+                                                    $payoutCheck = true;
+
+                                                    $currentCredits = $currentCredits + $row->Fee;
+                                                }
+
+                                                $nextCreditsLeft    = $nextRow->CreditsLeft;
+
+                                                if ($row->TransactionType == 1) { 
+                                                    // Add credits
+                                                    $expected = $nextCreditsLeft + $currentCredits;
+
+                                                    if (abs($currentCreditsLeft - $expected) > 0.005) { 
+                                                        $trStyle = 'red';
+                                                        $note = 'Current ' . round($currentCreditsLeft, 2) . 
+                                                                ' <br> Should be ' . round($expected, 2);
+                                                    }
+
+                                                } else if ($row->TransactionType == 2) {
+                                                    // Debit credits
+                                                    $expected = $nextCreditsLeft - $currentCredits;
+
+                                                    if (abs($currentCreditsLeft - $expected) > 0.005) { 
+                                                        $trStyle = 'red';
+                                                        $note = 'Current ' . round($currentCreditsLeft, 2) . 
+                                                                ' <br> Should be ' . round($expected, 2);
+                                                    }
+                                                }
+
+                                                // check if same description.
+                                                
+                                                if($row->Description == $nextRow->Description){
+                                                    $trStyle = 'red';
+                                                    $note = 'Duplicate record';
+                                                }
+                                            }
+
+                                            // in case of Type dropdown select payout then we need to hide row red logic.
+                                            if ($type == 1) {
+                                                $trStyle = 'green';
+                                                $note    = '';
+                                            }
                                     ?>
-                                        <tr>
-                                            <td><div class="success"></div>
-												<? echo stripslashes($row->Description);?>
-                                            </td>
-                                            <td><?php echo $row->Credits >= 1 ? number_format($row->Credits, 2, '.', '') : $row->Credits;?></td>
-                                            <td><?php echo $row->CreditsLeft >= 1 ? number_format($row->CreditsLeft, 2, '.', '') : $row->CreditsLeft;?></td>
-                                            <td><?php echo $row->Fee >= 1 ? number_format($row->Fee, 2, '.', '') : $row->Fee;?></td>
-                                            <td><?php echo convertDate($row->HistoryDtTm);?></td>
-                                            <td><?php echo stripslashes($row->Comments);?></td>
-                                            <td><?php echo ($row->UniqueCode ? $row->UniqueCode : '-');?></td>
-                                        </tr>
-                                <?
+                                            <tr class="bg bg-<?php echo $trStyle == 'red' ? 'danger': ''; ?>">
+                                                <td><div class="success"></div>
+                                                    <?php echo stripslashes($row->Description);?>
+                                                </td>
+                                                <td class="text text-success"><b><?php echo $credited >= 1 ? number_format($credited, 2, '.', '') : $credited;?></b></td>
+                                                <td class="text text-danger"><b><?php echo $debited >= 1 ? number_format($debited, 2, '.', '') : $debited;?> </b></td>
+                                                <td><?php echo $row->CreditsLeft >= 1 ? number_format($row->CreditsLeft, 2, '.', '') : $row->CreditsLeft;?></td>
+                                                <td><?php echo $row->Fee >= 1 ? number_format($row->Fee, 2, '.', '') : $row->Fee;?></td>
+                                                <td><?php echo convertDate($row->HistoryDtTm);?></td>
+                                                <td><?php echo stripslashes($row->Comments);?></td>
+                                                <td><?php echo ($row->UniqueCode ? $row->UniqueCode : '-');?></td>
+                                                <td><?php echo $note; ?> </td>
+                                            </tr>
+                                    <?php
+                                        }
+
+                                        if ($type == 1) {
+                                            echo '
+                                            <tr>
+                                                <td></td>
+                                                <td></td>
+                                                <td style=" background: #dddddd; font-weight: 800; ">Total: '.$totalMoneyOut.'</td>
+                                                <td></td>
+                                                <td style=" background: #dddddd; font-weight: 800; ">Total Fee: '.$totalMoneyOutFee.'</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>';
+                                        }
+                                    } else {
+                                        echo "<tr><td colspan='8'>$BE_GNRL_9</td></tr>";
                                     }
-									if($type == 1){
-										echo '
-										<tr>
-											<td></td>
-											<td style=" background: #dddddd; font-weight: 800; ">Total: '.$totalMoneyOut.'</td>
-											<td></td>
-											<td style=" background: #dddddd; font-weight: 800; ">Total Fee: '.$totalMoneyOutFee.'</td>
-											<td></td>
-											<td></td>
-                                           
-                                        </tr>';
-									}	
-                                }
-                                else
-                                    echo "<tr><td colspan='8'>$BE_GNRL_9</td></tr>";
-                                ?>
-                                </tbody>
+                                    ?>
+                                    </tbody>
                                 </table>
                             </div>
                         </div>

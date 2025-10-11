@@ -16,7 +16,6 @@ RewriteRule ^/?shop/allnews$ /shop-news.php
 RewriteRule ^/?shop/blog/([a-zA-Z0-9_-]+)$ /shop-newsdtl.php?id=$1
 RewriteRule ^/?blog/([a-zA-Z0-9_-]+)$ /shop-newsdtl.php?id=$1
 RewriteRule ^/?shop/blogs$ /shop-blogs.php
-RewriteRule ^/?shop/faqs$ /faq.php
 RewriteRule ^/?shop/sale$ /shop-sale.php
 RewriteRule ^/?shop/news/([a-zA-Z0-9_-]+)$ /shop-newsdtl.php?id=$1
 RewriteRule ^/?contact-us$ /contactus.php
@@ -57,6 +56,7 @@ RewriteRule ^/?shop/paymentlink /shop-paymentlink.php
 RewriteRule ^/?shop/autherror$ /autherror.php
 RewriteRule ^/?shop/stores/([a-zA-Z0-9_-]+)$ /stores.php
 RewriteRule ^/?shop/shop/autherror$ /autherror.php
+RewriteRule ^/?shop/api$ /api.php
 
 RewriteRule ^/?unlock$ /unlock-index.php
 RewriteRule ^/?unlock/track-order$ /trackorder.php

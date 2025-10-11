@@ -323,13 +323,35 @@ if (isset($headers['X-Notification-Secret']) && $headers['X-Notification-Secret'
 										
 										$storeId = $rsStoreDetails->StoreId;
 										$orderId = $rsStoreDetails->Id;
+										$customerIdSt = $rsStoreDetails->CustomerId ?? '';
 										
 										$cmnts = 'Order Invoice# ' . $paymentId;
 										// Add balance to store owner.
 										updateCustomerBalance($paymentId, $storeId, 'add-order-payment', $objDBCD14,'',$cmnts,'',2);
  
-										newShopStoreOrderEmail($orderId, $arr, $objDBCD14, '',$BASE_URL);
+										
+										$dtTm = setDtTmWRTYourCountry($objDBCD14);
 
+										// This is to generate statement for customer.
+										if($customerIdSt){
+
+											$balanceSt = '';
+											$ARR_KEYS = getDataEncKeys($objDBCD14);		
+											$rsCreditsSt = $objDBCD14->queryUniqueObject("SELECT Balance FROM tbl_gf_customers WHERE CustomerId = '$customerIdSt'");
+
+											if (isset($rsCreditsSt->Balance) && $rsCreditsSt->Balance != '')
+											{
+												$balanceSt = decryptFormData($rsCreditsSt->Balance, $ARR_KEYS[0], $ARR_KEYS[1]);
+											}
+											
+											$newCreditsSt	= $balanceSt + $myCredits; 
+											// generate customer statement
+											$hstDesc = "- Add Store Order (Invoice# " . $paymentId .')';
+											$objDBCD14->execute("INSERT INTO tbl_gf_customer_statement SET CustomerId = '$customerIdSt', Credits = '$myCredits', Description = '$hstDesc', 
+											HistoryDtTm = '$dtTm', CreditsLeft = '$newCreditsSt', Comments = '$cmnts', Fee = '$fees'");
+										}
+
+										newShopStoreOrderEmail($orderId, $arr, $objDBCD14, '',$BASE_URL);
 									}
 
 								}

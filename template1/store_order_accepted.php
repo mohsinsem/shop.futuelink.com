@@ -543,6 +543,19 @@
 												
                                                 <td class="">
                                                     <span class="label label-primary" style=" background: #7e7e7e33; color: #000; ">#<? echo $row->UniqueOrderId; ?> / #<? echo $row->OrderPaymentId; ?></span>
+
+													<? if($row->APITitle != ''){ ?>
+														<span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600; margin-top: 5px;" class="product-instock product-instock--yes">
+														Api: 	
+														<? echo $row->APITitle; ?></span>
+													<? } ?>
+
+													<? if($row->OrderIdFromServer != ''){ ?>
+														<span style="margin-left: 0px; display: block; color: #90909091; font-weight: 600; margin-top: 1px;" class="product-instock product-instock--yes">
+														Order#: 	
+														<? echo $row->OrderIdFromServer; ?></span>
+													<? } ?>
+
                                                 </td>
 												 <td class="">
 													

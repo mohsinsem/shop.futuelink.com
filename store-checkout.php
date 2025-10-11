@@ -272,10 +272,12 @@ if(isset($_POST['txtFName']) && isset($_POST['txtLName']) && isset($_SESSION['GS
 					foreach ($_SESSION["CART_PRODUCTS_STORE".$storeId] as $cartItem)
 					{
 						
-						$price = $cartItem['productPrice'];
-						$qty = $cartItem['productQty'];	
-						$serviceId = $cartItem['Id'];
-						
+						$price 		= $cartItem['productPrice'];
+						$qty 		= $cartItem['productQty'];	
+						$serviceId  = $cartItem['Id'];
+						$apiId 		= $cartItem['apiId'];
+						$apiServiceId = $cartItem['apiServiceId'];
+
 						// Insert Order in database.
 						$uniqueId = 'FL' . date('dis',strtotime(date('d-m-y his'))).rand(1,9);
 
@@ -308,15 +310,69 @@ if(isset($_POST['txtFName']) && isset($_POST['txtLName']) && isset($_SESSION['GS
 
 						$orderId = $objDBCD14->lastInsertedId();
 						
-						$objDBCD14->execute("INSERT INTO tbl_gf_store_order_items SET OrderId = '$orderId', ServiceId = '$serviceId', Price = '$price', Qty = '$qty'");
+						$rwAPI = $objDBCD14->queryUniqueObject("SELECT APIKey, APIURL, APIUsername, APIType FROM tbl_gf_api WHERE APIId = '$apiId'");
+
+						$apiKey = $rwAPI->APIKey;
+						$apiURL = $rwAPI->APIURL;
+						$apiUN = $rwAPI->APIUsername;
+						$apiType = $rwAPI->APIType;
+
+						$objDBCD14->execute("INSERT INTO tbl_gf_store_order_items SET OrderId = '$orderId', ServiceId = '$serviceId', Price = '$price', Qty = '$qty', ItemAPIId = '$apiId', 
+							ItemAPIServiceId = '$apiServiceId', OrderAPIURL = '$apiURL', 
+							OrderAPIUserName = '$apiUN', OrderAPIType = '$apiType', OrderAPIKey = '$apiKey'");
+
 						$orderServiceId = $objDBCD14->lastInsertedId();
 							
+						// commented on 24th sept
 						// check if service have custom fields
+						// if(isset($cartItem['custom_fields'.$storeId.'_'.$serviceId])){
+							
+						// 	foreach ($cartItem['custom_fields'.$storeId.'_'.$serviceId] as $key => $value)
+						// 	{
+						// 		$mappedAPIField = $cartItem['mapped_api_fields'.$storeId.'_'.$serviceId][$key];
+						// 		$objDBCD14->execute("INSERT INTO tbl_gf_store_order_fields SET OrderServiceId = '$orderServiceId', MetaKey = '$key', MetaValue = '$value', 
+						// 			MappedAPIField = '$mappedAPIField'");
+						// 	}	
+						// }
+
+
 						if(isset($cartItem['custom_fields'.$storeId.'_'.$serviceId])){
 							
-							foreach ($cartItem['custom_fields'.$storeId.'_'.$serviceId] as $key=>$value)
+							foreach ($cartItem['custom_fields'.$storeId.'_'.$serviceId] as $key => $value)
 							{
-								$objDBCD14->execute("INSERT INTO tbl_gf_store_order_fields SET OrderServiceId = '$orderServiceId', MetaKey = '$key', MetaValue = '$value'");
+								$mappedAPIField = $cartItem['mapped_api_fields'.$storeId.'_'.$serviceId][$key];
+
+								// Check which api is connected with service, based on that insert values.
+								$rwServiceDetails = $objDBCD14->queryUniqueObject("SELECT * FROM tbl_gf_store_services WHERE Id = '$serviceId'");
+								$attachedApi = $rwServiceDetails->APIServiceId ?? '';
+
+								$keyFormattedAsPerDb = str_replace('_',' ',$key);
+								$rwServiceFields = $objDBCD14->queryUniqueObject("SELECT Id, ParentId, GROUP_CONCAT(APIField) as 'fields'  FROM `tbl_gf_custom_store_fields` WHERE `StoreServiceId` = '$serviceId' AND FieldName = '$keyFormattedAsPerDb'");
+
+								$fields = trim($rwServiceFields->fields, ",");
+								$fieldArray = array_map('trim', explode(',', $fields));
+
+								$foundRecord = null;
+
+								foreach ($fieldArray as $single) {
+									//$single = $objDBCD14->escape($single); // ✅ escape value
+									$sql = "SELECT * 
+											FROM tbl_gf_supplier_services_fields 
+											WHERE ServiceId = '$attachedApi' 
+											AND CustomerId   = '$storeId' 
+											AND LOWER(FieldName) = '$single'";
+
+									$fieldMapingDetails = $objDBCD14->queryUniqueObject($sql);
+
+									if ($fieldMapingDetails) {
+										$foundRecord = $fieldMapingDetails; // store in variable
+										break; // ✅ stop loop once found
+									}
+								}
+								
+								$mappedAPIField = $foundRecord->FieldName ?? '';
+								
+								$objDBCD14->execute("INSERT INTO tbl_gf_store_order_fields SET OrderServiceId = '$orderServiceId', MetaKey = '$key', MetaValue = '$value', MappedAPIField = '$mappedAPIField'");
 							}	
 						}
 

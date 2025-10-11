@@ -10,6 +10,9 @@ if(!isset($_SESSION['customer_id_otp_verify'])){
 }
 
 $errorMsg = $message = $code = '';
+
+// from new registraion from checkout process.
+$rtch = isset($_REQUEST["rtch"]) ? $purifier->purify(check_input($_REQUEST["rtch"], $objDBCD14->dbh)) : '';
 if(isset($_POST['txtCode']))
 {
 	

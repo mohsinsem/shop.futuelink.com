@@ -9,7 +9,7 @@ $strWhere = '';
 
 $rsCatInfo = $objDBCD14->queryUniqueObject("SELECT * FROM tbl_gf_category WHERE CategoryId = '$categoryId'");
 
-$rsCats = $objDBCD14->query("SELECT * FROM $tblName WHERE CatId = '$categoryId' $strWhere ORDER BY BrandId");
+$rsCats = $objDBCD14->query("SELECT * FROM $tblName WHERE CatId = '$categoryId' $strWhere ORDER BY OrderBy");
 $count = $objDBCD14->numRows($rsCats);
 include 'bckdmenu.php';
 $qryString = explode ('&dc', $QUERY_STRING);
@@ -39,8 +39,10 @@ if(isset($qryString[0]) && $qryString[0] != '')
                         </div>
 						<div class="portlet-body">
 							<div class="table-responsive">
-                                <input type="hidden" name="hw" id="hw" value="<? echo $iFrm; ?>" />
+                                <input type="hidden" name="hw" id="hw" value="7" />
                                 <input type="hidden" name="fs" id="fs" value="<? echo $fs; ?>" />
+                                <input type="hidden" name="i" id="i" value="14" />
+                                <input type="hidden" name="ctId" id="ctId" value="<? echo $categoryId; ?>" />
 								<table class="table table-striped table-bordered table-advance table-hover">
 								<thead>
 								<tr>
@@ -49,7 +51,7 @@ if(isset($qryString[0]) && $qryString[0] != '')
 									<th></th>
 								</tr>
 								</thead>
-								<tbody id="">
+								<tbody id="sortableLst">
 									<?php
                                     if($count != 0)
                                     {
@@ -85,4 +87,4 @@ if(isset($qryString[0]) && $qryString[0] != '')
 </div>
 <?php include 'footer.php'; ?>
 <script type="text/javascript" src="../assets/sortable/jquery-ui-1.7.1.custom.min.js"></script>
-<script language="javascript" src="include/js/modules/categories.js?v=<?=filemtime('include/js/modules/categories.js');?>"></script>
+<script language="javascript" src="include/js/modules/brands.js?v=<?=filemtime('include/js/modules/brands.js');?>"></script>

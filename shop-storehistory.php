@@ -227,6 +227,7 @@ $serviceName   = isset($_REQUEST['txtServiceName']) ? check_input($_REQUEST['txt
 $emailOrName   = isset($_REQUEST['txtEmailOrName']) ? check_input($_REQUEST['txtEmailOrName'], $objDBCD14->dbh) : '';
 $orderIdAndUniqueNo   = isset($_REQUEST['txtOrderIdAndNumber']) ? check_input($_REQUEST['txtOrderIdAndNumber'], $objDBCD14->dbh) : '';
 $orderStatusId   = isset($_REQUEST['status']) ? check_input($_REQUEST['status'], $objDBCD14->dbh) : '';
+$apiId   = isset($_REQUEST['api_id']) ? check_input($_REQUEST['api_id'], $objDBCD14->dbh) : '';
 
 if(isset($_REQUEST['txtFromDt']))
 {
@@ -254,6 +255,10 @@ if($serviceName != '')
 {
 	$searchConcat .= " AND (ss.Id = '".$serviceName."')";
 }
+if($apiId != '')
+{
+	$searchConcat .= " AND (ap.APIId = '".$apiId."')";
+}
 if($orderStatusId != '')
 {
 	$searchConcat .= " AND (so.OrderStatusId = '".$orderStatusId."')";
@@ -269,13 +274,14 @@ if($orderIdAndUniqueNo != '')
 
 $customerId = $_SESSION['GSM_FUS_ECustomerId'];
 
-$qry = "SELECT op.OrderPaymentId,ss.Price, so.UniqueOrderId, ss.DeliveryTime, oi.Id as OrderItemId, so.RequestedAt, ct.UserName as Email, CONCAT(op.`FirstName`, ' ', op.`LastName`) as CustName , so.OrderStatusId, so.Id as OrderId , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic FROM tbl_gf_store_order_items oi 
+$qry = "SELECT op.OrderPaymentId,ss.Price, so.UniqueOrderId, ss.DeliveryTime, oi.Id as OrderItemId, so.RequestedAt, ct.UserName as Email, CONCAT(op.`FirstName`, ' ', op.`LastName`) as CustName , so.OrderStatusId, so.Id as OrderId , sss.ServiceStatus , oi.* ,ss.ServiceTitle, ss.Pic, ap.APITitle, oi.OrderIdFromServer FROM tbl_gf_store_order_items oi 
 LEFT JOIN tbl_gf_store_services ss on oi.ServiceId = ss.Id 
 LEFT JOIN tbl_gf_store_orders so on so.Id = oi.OrderId 
 LEFT JOIN tbl_gf_customers c on c.CustomerId = so.CustomerId 
 LEFT JOIN tbl_gf_order_payments op on op.OrderPaymentId = so.InvoiceId 
 LEFT JOIN tbl_gf_store_services_status sss on oi.Status = sss.Id
 LEFT JOIN tbl_gf_customers ct on so.CustomerId = ct.CustomerId  
+LEFT JOIN tbl_gf_api ap on ap.APIId = oi.ItemAPIId  
 WHERE so.StoreId = '".$customerId."' AND (op.PaymentStatus = 2) {$searchConcat} ORDER BY so.Id DESC";
 
 $rsDataStoreOrders = $objDBCD14->query($qry);
@@ -284,6 +290,7 @@ $countStoreOrders = $objDBCD14->numRows($rsDataStoreOrders);
 $rsDataStoreServices = $objDBCD14->query("SELECT A.* FROM tbl_gf_store_services A WHERE A.CustId = '$customerId' Order By ServiceTitle ASC");
 $countStoreServices = $objDBCD14->numRows($rsDataStoreServices);
 
+$rowApi = $objDBCD14->queryUniqueObject("SELECT COUNT(APIId) AS APIExists FROM tbl_gf_api WHERE CustomerId = '".$customerId."'");
 
 include "template$THEME/shop-storehistory.php";
 include 'footer.php';

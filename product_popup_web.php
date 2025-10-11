@@ -11,13 +11,9 @@
   
 
    $storeId = isset($_REQUEST['storeId']) ? $purifier->purify(check_input($_REQUEST['storeId'], $objDBCD14->dbh)) : 0;
-   $title_detail = '';
-   $img_detail = '';
-   $desc_detail = '';
-   $imgURL = '';
+   $title_detail = $img_detail = $desc_detail = $imgURL = $thisProdURL = '';
    $rating = '5';
-   $thisProdURL = '';
-   $images = array();
+      $images = array();
   
    if (is_numeric($id) && is_int((int)$id)) {
 
@@ -44,13 +40,16 @@
 		$prodDesc =  stripslashes($rs_detail->Description);
 	    $shortDesc = stripslashes($rs_detail->ShortDetails);
 		$prodPrice = roundMe($rs_detail->Price);
+    	$apiId = $rs_detail->APIId;
+    	$apiServiceId = $rs_detail->APIServiceId;
+		$serviceType = $rs_detail->ServiceType;		
 		
 		$prodImg = $BASE_URL.$UPLOAD_FOLDER.$THEME.'/'.$defaultImg;
 		if(str_replace(' ','',$rs_detail->Pic)){
 			$prodImg = $BASE_URL.$UPLOAD_FOLDER.$THEME.'/'.$rs_detail->Pic;	
 		}
 		
-		$rsFields = $objDBCD14->query("SELECT A.* FROM tbl_gf_custom_store_fields A WHERE StoreServiceId = '$prodId' ORDER BY Id ASC");
+		$rsFields = $objDBCD14->query("SELECT A.* FROM tbl_gf_custom_store_fields A WHERE StoreServiceId = '$prodId' AND ParentId = 0 ORDER BY Id ASC");
 		$totalFields = $objDBCD14->numRows($rsFields);
 		
 		
@@ -61,7 +60,6 @@
 		WHERE Type = 2 AND oi.ServiceId = '$id'");
 		
 		$average = ($rsAvg->Average ? $rsAvg->Average : '0');
-
    }
    
    
@@ -92,7 +90,27 @@
     line-height: 0px;
     transition: all 0.3s linear;
 }
-
+.divDescription{
+	padding: 20px 30px;
+	margin-top: 20px;
+}
+.productName{
+	opacity: 0;
+}
+.heading-title {
+    color: #fff !important;
+    text-align: left;
+    padding: 5px 20px;
+    border-radius: 6px;
+    font-size: 20px !important;
+    text-shadow: 1px 1px 1px rgb(0 0 0 / 17%);
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    /* box-shadow: 0 2px 6px rgb(254 199 57) !important; */
+    width: fit-content !important;
+    background: #1d4293;
+}
 </style>
 <form method="post" class="cart cartWeb" action="" onsubmit="return false">
 <div class="container modalContainer">
@@ -111,34 +129,41 @@
 					if($prodImg != ''){
 					?>
 						<div class="text-center">
-							<img class="" style=" width: 100%; min-height: 170px; max-width: 300px;" src="<? echo $prodImg; ?>" alt="" />
+							<img class="" style=" width: 100%; min-height: 170px; max-height: 220px; max-width: 250px;" src="<? echo $prodImg; ?>" alt="" />
 						</div>
 					<? } ?>
 				</div>
             </div>
             <div class="col-lg-7 col-md-12 col-12 col-xl-7 mt-lg-0 mt-4">
                 <div>
-                    <h1 class="text-blue font-weight-normal pricing position-relative font-family" style="font-size: 1.7rem; font-weight: 500 !important;">Price: <? echo $_SESSION['CurrencySymbol'].''.$prodPrice; ?> 
+                    
+					<h1  class="text-blue font-weight-normal pricing position-relative font-family" style="font-size: 1.7rem; font-weight: 500 !important;     text-shadow: 1px 1px 1px rgb(24 56 125);"> <? echo $prodName; ?></h1>
+					<span class="text-info" style="color: #23232399 !important; background: #aeaeae1a; padding: 4px 10px;"><strong><? echo $serviceType == 1 ? 'Digital' : 'Physical'; ?> </strong></span>
+
+					<div class="ratings mt-2">
+                        <div id="rateYoPopUp" style="margin: 0px !important; float: none !important; top: 0px !important;"></div> 
+                    </div>
 					
-					</h1>
-					
-					
+
+                    <h3 class="text-blue font-weight-normal pricing position-relative font-family mt-3" style="font-size: 1.4rem; font-weight: 500 !important;">Price: <? echo $_SESSION['CurrencySymbol'].''.$prodPrice; ?> 
+					</h3>
+
 					<? if($minQty > 0 && $maxQty > 0){ ?>
-						<span class="text-danger delTime">Quantity: (<? echo ($minQty .' - ' . $maxQty)?>)</span>
+						<span class="text-danger delTime" style="color: #23232399 !important; background: #aeaeae1a;">Quantity: (<? echo ($minQty .' - ' . $maxQty)?>)</span>
 					<? } ?>
 					
 					
 					<? if($delTime != ''){ ?>
-						<span class="text-danger delTime">Delivery Time: <? echo $delTime; ?></span>
+						<span class="" style="color: #23232399; font-weight: 500; background: #aeaeae1a; padding: 4px 10px;"><i class="fa fa-truck"></i> Delivery Time: <? echo $delTime; ?></span>
 					<? } ?>
-					<div class="ratings mt-2">
-                        <div id="rateYoPopUp" style="margin: 0px !important; float: none !important; top: 0px !important;"></div> 
-                    </div>
-						
-					<div class="divDescription">	
-						<? echo $prodDesc; ?>
-                    </div>
 					
+						
+					<!-- <div class="divDescription">	
+						<? echo $prodDesc; ?>
+                    </div> -->
+					
+				   <div class="mt-3"></div>
+
 				  <input type="hidden" name="id" value="<? echo $prodId; ?>" />
 				  <input type="hidden" name="storeId" value="<? echo $storeId; ?>" />
                   <div class="row">
@@ -159,7 +184,6 @@
 						 </div>
 						<? } ?>
                   </div>
-               
                     <div class="product-container mt-3">
                         <div class="modelBtns qty">
                             <? 
@@ -192,6 +216,19 @@
                     </div>
                 </div>
             </div>
+
+			<?php
+				$cleanDesc = trim(strip_tags($prodDesc));
+
+				if (!empty($cleanDesc)) {
+					echo '<div class="col-lg-12 col-md-12 col-12 col-xl-12 mt-lg-0 mt-4">
+							<div class="divDescription">    
+								<h1 class="text-dark font-weight-normal-50 font-25 mb-md-2 mb-4 heading-title" style="font-size: 20px !important;">Description</h1>'
+								. $prodDesc .
+						'</div>
+						</div>';
+				}
+			?>
         </div>
     </section>
 </div>

@@ -18,6 +18,15 @@ if($id > 0)
 	
 	if (isset($rwProduct->Id) && $rwProduct->Id != '')
 	{
+
+		if(isset($_SESSION['GSM_FUS_ECustomerId']) && ($storeId == $_SESSION['GSM_FUS_ECustomerId'])){
+			$data['status'] = false;
+			$data['error_message'] = 'Orders cannot be placed using a merchant account. Please use a client account for purchases.';
+			
+			echo json_encode($data);
+			exit;
+		}
+		
 		$minQty = $rwProduct->MinQty;
     	$maxQty = $rwProduct->MaxQty;
 		
@@ -33,7 +42,7 @@ if($id > 0)
 		
 		if($go == true){
 			
-			$rsFields = $objDBCD14->query("SELECT A.* FROM tbl_gf_custom_store_fields A WHERE StoreServiceId = '$id' ORDER BY Id ASC");
+			$rsFields = $objDBCD14->query("SELECT A.* FROM tbl_gf_custom_store_fields A WHERE StoreServiceId = '$id' AND ParentId = 0 ORDER BY Id ASC");
 			$totalFields = $objDBCD14->numRows($rsFields);
 
 			if($totalFields > 0){
@@ -46,6 +55,7 @@ if($id > 0)
 					if($value != '')
 					{
 						$PRODUCT['custom_fields'.$storeId.'_'.$rwProduct->Id][$fieldName] = $value;
+						$PRODUCT['mapped_api_fields'.$storeId.'_'.$rwProduct->Id][$fieldName] = $row->APIField;
 					}
 					else{
 						$errorMsg .= "<p style='color:red; margin: 2px; font-weight: 400;' >".$label." can not be empty.</p>";
@@ -70,6 +80,8 @@ if($id > 0)
 			$PRODUCT["serviceType"] = $rwProduct->ServiceType;
 			$PRODUCT["shpType"] = $rwProduct->ShpType;
 			$PRODUCT["serviceWeight"] = $rwProduct->ServiceWeight;
+			$PRODUCT["apiId"] = $rwProduct->APIId;
+			$PRODUCT["apiServiceId"] = $rwProduct->APIServiceId;
 			
 			/* echo "<pre>";
 			print_r($_SESSION["CART_PRODUCTS_STORE".$storeId]);
@@ -80,8 +92,12 @@ if($id > 0)
 			{
 				// NEED TO ADD QUANTITY IN EXISTING CART PRODUCT
 				//unset($_SESSION["CART_PRODUCTS"][$PRODUCT['product_code']]); //unset old array item
-				$PRODUCT["productQty"] = $_SESSION["CART_PRODUCTS_STORE".$storeId][$id]["productQty"] + $qty;
+				
+				//This is causin quanityt issue, commenting on 20th august 2025
+				//$PRODUCT["productQty"] = $_SESSION["CART_PRODUCTS_STORE".$storeId][$id]["productQty"] + $qty;
 				//$PRODUCT["productQty"] = $qty;
+
+				$PRODUCT["productQty"] = $qty;
 				$_SESSION["CART_PRODUCTS_STORE".$storeId][$id] = $PRODUCT; //update or create product session with new item
 			}
 			if(!isset($_SESSION["CART_PRODUCTS_STORE".$storeId][$id]))
@@ -95,6 +111,7 @@ if($id > 0)
 			$totalItems = isset($_SESSION["CART_PRODUCTS_STORE".$storeId]) ? count($_SESSION["CART_PRODUCTS_STORE".$storeId]) : array();	
 			$total = 0;
 			$cartItems = 0;
+
 			if($totalItems > 0 && isset($_SESSION["CART_PRODUCTS_STORE".$storeId]))
 			{
 				foreach ($_SESSION["CART_PRODUCTS_STORE".$storeId] as $cartItem)

@@ -51,12 +51,12 @@ $qry = "SELECT SUM(AMOUNT) as 'TotalAmount' ,PaymentId, OrderId, A.FirstName, A.
  */
 
  
-$qryTotal = "SELECT SUM(op.OrderPrice) as 'TotalAmount' , SUM(op.Fee) as 'TotalFee' ,  COUNT(op.OrderPaymentId) as 'TotalTransactions' , CU.UserName , CU.CustomerId , CU.UserName, CU.FirstName, CU.LastName, CU.Phone, CU.Address FROM `tbl_gf_customers` as CU LEFT JOIN tbl_gf_order_payments op on op.CustomerId = CU.CustomerId $strWhere Order BY TotalAmount DESC ";
+$qryTotal = "SELECT SUM(op.OrderPrice) as 'TotalAmount' , SUM(op.Fee + op.OwnerFeeComm + op.FeeProfit) as 'TotalFee' ,  COUNT(op.OrderPaymentId) as 'TotalTransactions' , CU.UserName , CU.CustomerId , CU.UserName, CU.FirstName, CU.LastName, CU.Phone, CU.Address FROM `tbl_gf_customers` as CU LEFT JOIN tbl_gf_order_payments op on op.CustomerId = CU.CustomerId $strWhere Order BY TotalAmount DESC ";
 $qryTotalRow = $objDBCD14->queryUniqueObject($qryTotal);
 $totalSum = $qryTotalRow->TotalAmount;
 $totalFee = $qryTotalRow->TotalFee;
 
-$qry = "SELECT SUM(op.OrderPrice) as 'TotalAmount', SUM(op.Fee) as 'TotalFee' ,  COUNT(op.OrderPaymentId) as 'TotalTransactions' , CU.UserName , CU.CustomerId , CU.UserName, CU.FirstName, CU.LastName, CU.Phone, CU.Address FROM `tbl_gf_customers` as CU LEFT JOIN tbl_gf_order_payments op on op.CustomerId = CU.CustomerId $strWhere GROUP BY CU.CustomerId Order BY TotalAmount DESC LIMIT 50";
+$qry = "SELECT SUM(op.OrderPrice) as 'TotalAmount', SUM(op.Fee + op.OwnerFeeComm + op.FeeProfit) as 'TotalFee' ,  COUNT(op.OrderPaymentId) as 'TotalTransactions' , CU.UserName , CU.CustomerId , CU.UserName, CU.FirstName, CU.LastName, CU.Phone, CU.Address FROM `tbl_gf_customers` as CU LEFT JOIN tbl_gf_order_payments op on op.CustomerId = CU.CustomerId $strWhere GROUP BY CU.CustomerId Order BY TotalAmount DESC LIMIT 50";
 
 $rsHistory = $objDBCD14->query($qry);
 
@@ -143,6 +143,7 @@ include 'bckdmenu.php';
                                     <th>Email</th>
                                     <th>Amount</th>
                                     <th>Fees</th>
+                                    <th>Total With Fees</th>
                                     <th width="160">Total Transactions</th>
                                     <th width="160">Phone</th>
                                     <th>Address</th>
@@ -160,6 +161,8 @@ include 'bckdmenu.php';
                                             <td><?php echo stripslashes($row->UserName); ?></td>
                                             <td><?php echo stripslashes($row->TotalAmount ? number_format($row->TotalAmount,2) : 0); ?></td>
                                             <td><?php echo stripslashes($row->TotalFee ? number_format($row->TotalFee,2) : 0); ?></td>
+
+                                            <td><?php echo number_format(($row->TotalAmount + $row->TotalFee) , 2); ?></td>
                                             <td><a target="_blank" href="einvoices.php?frmId=274&fTypeId=7&<?php echo 'txtEmail='.$row->UserName.'&pStatusId=2';?>"><?php echo stripslashes($row->TotalTransactions); ?> Invoices</a></td>
                                             <td><?php echo stripslashes($row->Phone); ?></td>
                                             <td><?php echo stripslashes($row->Address); ?></td>
