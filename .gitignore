@@ -15,6 +15,7 @@ stripe_new/*
 twilio-latest/*
 stripe-sample-code/*
 fonts/*
+paypal_express/*
 invoices-issues/*
 jazzcash/*
 slick-slider/*
@@ -24,6 +25,7 @@ stripe_new_old_pattern/*
 stripe-apple-pay/*
 template1/img/*
 template1/newTheme/*
+Shop-Backend/*
 template1/vendor/*
 Shop-Backend/mpdf/*
 Shop-Backend/e_invoices/*
